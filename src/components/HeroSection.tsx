@@ -288,10 +288,12 @@ const HeroSection = () => {
         {/* Resume button with Z-Depth Layering */}
         <motion.div style={{ transform: 'translateZ(80px)' }} className="mt-8 sm:mt-10">
           <Magnetic strength={0.15}>
-            <a
-              href="/resume.pdf"
-              download="Wasiq_Mansoor_Resume.pdf"
-              onClick={playClick}
+            <button
+              type="button"
+              onClick={() => {
+                playClick();
+                window.alert('Resume Currently Not Available');
+              }}
               className="group relative inline-flex items-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 border-2 border-foreground bg-foreground text-background text-xs sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] uppercase transition-all duration-300 hover:bg-card hover:text-foreground rounded-none"
               style={{ boxShadow: '6px 6px 0px 0px currentColor' }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = 'none'; }}
@@ -299,7 +301,7 @@ const HeroSection = () => {
             >
               <span>Download Resume</span>
               <span className="w-2 h-2 border-r-2 border-b-2 border-current rotate-45 -translate-y-[1px] group-hover:translate-y-[1px] transition-transform duration-300"></span>
-            </a>
+            </button>
           </Magnetic>
         </motion.div>
       </motion.div>
