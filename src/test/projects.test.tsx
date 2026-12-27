@@ -16,7 +16,13 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('projects data', () => {
   it('derives a status from the links each project has', () => {
-    expect(PROJECTS.map(projectStatus)).toEqual(['Open source', 'Open source', 'Live', 'Write-up']);
+    expect(PROJECTS.map(projectStatus)).toEqual([
+      'Open source',
+      'Open source',
+      'Open source',
+      'Live',
+      'Write-up',
+    ]);
   });
 
   it('has unique ids and exactly one featured project', () => {
@@ -121,31 +127,33 @@ describe('ProjectDeck (phone)', () => {
       await flush();
     };
 
-    expect(topTitle()).toBe('01 / 04 · Shehri AI');
+    expect(topTitle()).toBe('01 / 05 · Dux Agent Usage');
     await press('ArrowLeft'); // back from the first card wraps to the last
-    expect(topTitle()).toBe('04 / 04 · Android Based Home Server');
+    expect(topTitle()).toBe('05 / 05 · Android Based Home Server');
     await press('ArrowRight'); // forward from the last wraps to the first
-    expect(topTitle()).toBe('01 / 04 · Shehri AI');
+    expect(topTitle()).toBe('01 / 05 · Dux Agent Usage');
     await press('ArrowRight');
-    expect(topTitle()).toBe('02 / 04 · WRAT');
+    expect(topTitle()).toBe('02 / 05 · Shehri AI');
+    await press('ArrowRight');
+    expect(topTitle()).toBe('03 / 05 · WRAT');
   });
 
   it('jumps straight to a project from its dot', () => {
     withRouter(<ProjectDeck projects={PROJECTS} />);
     fireEvent.click(screen.getByRole('button', { name: 'Show Android Based Home Server' }));
-    expect(topTitle()).toBe('04 / 04 · Android Based Home Server');
+    expect(topTitle()).toBe('05 / 05 · Android Based Home Server');
   });
 
   it('keeps card stacking local so cards never draw over the mobile menu', () => {
     withRouter(<ProjectDeck projects={PROJECTS} />);
     // Cards use z-index 47-50 to stack; `isolate` stops those competing with page layers.
-    const stack = screen.getByRole('heading', { name: 'Shehri AI' }).closest('.grid')!;
+    const stack = screen.getByRole('heading', { name: 'Dux Agent Usage' }).closest('.grid')!;
     expect(stack).toHaveClass('isolate');
   });
 
   it('hides the cards behind the top one from keyboard and screen readers', () => {
     withRouter(<ProjectDeck projects={PROJECTS} />);
-    const topHeading = screen.getByRole('heading', { name: 'Shehri AI' });
+    const topHeading = screen.getByRole('heading', { name: 'Dux Agent Usage' });
     // Behind cards are aria-hidden, so only the top card's heading is in the accessibility tree.
     expect(screen.getAllByRole('heading')).toEqual([topHeading]);
   });

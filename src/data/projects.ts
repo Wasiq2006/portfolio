@@ -25,9 +25,17 @@ export interface Project {
 
 export const PROJECTS: Project[] = [
   {
+    id: 'dux-agent-usage',
+    title: 'Dux Agent Usage',
+    featured: true,
+    description:
+      'A DMS bar widget that shows Claude Code, Codex and OpenCode usage: rate limits, tokens and API-equivalent cost in your Linux desktop bar.',
+    tags: ['QML', 'Python', 'Linux'],
+    links: { source: 'https://github.com/Wasiq2006/dux-agent-usage' },
+  },
+  {
     id: 'shehri-ai',
     title: 'Shehri AI',
-    featured: true,
     description:
       'An AI-powered civic reporting platform for potholes and garbage. YOLOv8 models detect and score issues from photos, geotag them via EXIF GPS, and plot them on a live city heatmap, served by a hardened, rate-limited FastAPI backend.',
     tags: ['Python', 'FastAPI', 'YOLOv8', 'Computer Vision', 'React', 'Firebase', 'Leaflet'],
