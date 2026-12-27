@@ -5,5 +5,11 @@
   "env": {
     "NODE_ENV": "production"
   },
-  "framework": null
+  "framework": null,
+  "rewrites": [
+    {
+      "source": "/((?!assets/|images/|favicon|apple-touch-icon|robots\\.txt|sitemap\\.xml|resume\\.pdf).*)",
+      "destination": "/index.html"
+    }
+  ]
 }
