@@ -8,7 +8,8 @@ import MenuButton from './MenuButton';
 const links = [
   { label: 'About', href: '#about' },
   { label: 'Projects', href: '#projects' },
-  { label: 'Background', href: '#background' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Education', href: '#education' },
   { label: 'Writing', href: '#blog' },
   { label: 'Contact', href: '#contact' },
 ];
