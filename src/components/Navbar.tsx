@@ -4,6 +4,7 @@ import { playClick, playHover } from '@/hooks/useSoundEffects';
 import SoundToggle from './SoundToggle';
 import ThemeToggle from './ThemeToggle';
 import MenuButton from './MenuButton';
+import NavMark from './NavMark';
 
 const links = [
   { label: 'About', href: '#about' },
@@ -51,15 +52,15 @@ const Navbar = () => {
     <>
       <nav className="fixed top-0 left-0 right-0 z-[60] bg-background/80 backdrop-blur-sm border-b border-foreground/10">
         <div className="max-w-6xl mx-auto px-6 h-14 lg:h-16 flex items-center justify-between">
-          {/* Wordmark */}
+          {/* Dot-matrix wordmark */}
           <a
             href="#about"
             onClick={playClick}
             onMouseEnter={playHover}
-            className="hidden lg:inline-flex items-baseline font-black tracking-tight text-lg"
+            className="nav-logo hidden lg:inline-flex items-center text-foreground transition-opacity duration-200 hover:opacity-80"
             aria-label="Wasiq Mansoor — back to top"
           >
-            Wasiq<span className="text-foreground/40">.</span>
+            <NavMark />
           </a>
 
           {/* Desktop Navbar */}

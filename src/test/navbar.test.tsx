@@ -23,6 +23,18 @@ const renderNav = () =>
 const menuButton = () => screen.getByRole('button', { name: /navigation menu/i });
 const menu = () => document.getElementById('mobile-nav-menu');
 
+describe('Navbar dot-matrix mark', () => {
+  it('shows the interactive dot-matrix mark as a link back to the top', () => {
+    renderNav();
+    const logo = screen.getByRole('link', { name: /back to top/i });
+    expect(logo).toHaveAttribute('href', '#about');
+    expect(logo).toHaveClass('nav-logo');
+    expect(logo.querySelector('.nav-mark')).not.toBeNull();
+    expect(logo.querySelectorAll('.nav-dot--lit').length).toBeGreaterThan(0);
+    expect(logo.querySelectorAll('.nav-dot--unlit').length).toBeGreaterThan(0);
+  });
+});
+
 describe('Navbar mobile menu (curtain)', () => {
   afterEach(() => {
     document.documentElement.style.overflow = '';
