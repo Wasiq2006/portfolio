@@ -1,12 +1,4 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-  useScroll,
-} from 'framer-motion';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import {
   Github,
@@ -16,17 +8,8 @@ import {
   InstagramIcon,
   BookOpen,
 } from 'lucide-react';
-import Magnetic from './Magnetic';
-import Typewriter from './Typewriter';
 import { useTheme } from '@/hooks/useTheme';
-import { PROFILE, SOCIAL_LINKS } from '@/data/constants';
-
-const roles = [
-  'Security Researcher',
-  'Cyber Security',
-  'Artificial Intelligence',
-  'Linux System Administrator',
-];
+import { SOCIAL_LINKS } from '@/data/constants';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   github: Github,
@@ -38,48 +21,10 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const HeroSection = () => {
   const { theme } = useTheme();
-  const reducedMotion = useReducedMotion() ?? false;
   // Read by the canvas loop, so a theme change never restarts the animation.
   const themeRef = useRef(theme);
   const clearCanvasRef = useRef<() => void>();
-
-  const containerRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  // 3D Mouse Parallax values
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-
-  const springConfig = { stiffness: 100, damping: 24, mass: 0.5 };
-  const springMouseX = useSpring(mouseX, springConfig);
-  const springMouseY = useSpring(mouseY, springConfig);
-
-  const rotateX = useTransform(springMouseY, [-0.5, 0.5], [12, -12]);
-  const rotateY = useTransform(springMouseX, [-0.5, 0.5], [-12, 12]);
-
-  // 3D Scroll Depth values
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  });
-
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.88]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0]);
-  const heroY = useTransform(scrollYProgress, [0, 1], [0, 100]);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (reducedMotion || !containerRef.current) return;
-    const { width, height, left, top } = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - left) / width - 0.5;
-    const y = (e.clientY - top) / height - 0.5;
-    mouseX.set(x);
-    mouseY.set(y);
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
 
   // On theme change, wipe the old-coloured trails but keep the drops falling.
   // Layout effect so it lands inside the view-transition update, before the
@@ -88,7 +33,6 @@ const HeroSection = () => {
     themeRef.current = theme;
     clearCanvasRef.current?.();
   }, [theme]);
-
 
   // High-Contrast Theme-Adaptive Matrix Rain Canvas
   useEffect(() => {
@@ -193,112 +137,56 @@ const HeroSection = () => {
   }, []);
 
   return (
-    <section
-      ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="min-h-screen flex flex-col justify-center items-center relative px-6 overflow-hidden pb-12 bg-background perspective-1200"
-      style={{ perspective: '1200px' }}
-    >
+    <section className="min-h-screen flex flex-col justify-center items-center relative px-6 overflow-hidden pb-12 bg-background">
       {/* Matrix rain canvas background */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 z-0 pointer-events-none opacity-45"
+        className="absolute inset-0 z-0 pointer-events-none opacity-40"
         aria-hidden="true"
       />
 
-      {/* Cyber Grid background overlay */}
-      <div
-        className="absolute inset-0 z-0 pointer-events-none opacity-20 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:36px_36px]"
-      />
-
-      {/* Main 3D Framer Motion Perspective Container */}
-      <motion.div
-        style={
-          reducedMotion
-            ? undefined
-            : {
-                rotateX,
-                rotateY,
-                scale: heroScale,
-                opacity: heroOpacity,
-                y: heroY,
-                transformStyle: 'preserve-3d',
-              }
-        }
-        className="text-center relative z-10 pt-24 md:pt-20 max-w-4xl mx-auto"
-      >
-        {/* Name Title with Z-Depth Layering */}
-        <motion.div style={{ transform: 'translateZ(90px)' }}>
-          <h1
-            className="heading-brutal leading-[0.9] sm:leading-[0.85] tracking-tight px-2"
-            style={{ fontSize: 'clamp(36px, 11vw, 140px)' }}
-          >
-            <div className="glitch-text inline-block break-words max-w-full" data-text="Wasiq">
-              Wasiq
-            </div>
-            <br />
-            <div className="glitch-text inline-block break-words max-w-full" data-text="Mansoor.">
-              <span className="text-foreground/20">Mansoor.</span>
-            </div>
-          </h1>
-        </motion.div>
-
-        {/* Typewriter role with Z-Depth Layering */}
-        <motion.div style={{ transform: 'translateZ(60px)' }}>
-          <Typewriter roles={roles} />
-        </motion.div>
-
-        {/* Tech tags with Z-Depth Layering */}
-        <motion.div
-          style={{ transform: 'translateZ(45px)' }}
-          className="flex flex-wrap gap-2 justify-center mt-8 max-w-md mx-auto"
+      <div className="text-center relative z-10 pt-24 md:pt-20 max-w-4xl mx-auto">
+        <h1
+          aria-label="Wasiq Mansoor."
+          className="heading-brutal leading-[0.9] sm:leading-[0.85] tracking-tight px-2"
+          style={{ fontSize: 'clamp(36px, 11vw, 140px)' }}
         >
-          {[
-            'Cyber Security',
-            'Artificial Intelligence',
-            'Linux',
-          ].map((tech) => (
-            <span
-              key={tech}
-              className="px-3 py-1 font-mono text-xs border-2 border-foreground/40 bg-card/60 backdrop-blur-sm text-foreground/90 font-bold tracking-wider hover:bg-foreground hover:text-background transition-all duration-300 cursor-default rounded-none shadow-sm"
-              onMouseEnter={playHover}
-            >
-              {tech}
-            </span>
-          ))}
-        </motion.div>
+          <span className="block">Wasiq</span>
+          <span className="block text-foreground/20">Mansoor.</span>
+        </h1>
 
-        {/* Social links with Z-Depth Layering */}
-        <motion.div
-          style={{ transform: 'translateZ(55px)' }}
-          className="flex gap-4 justify-center mt-10"
-        >
+        <p className="mt-7 font-mono text-[11px] sm:text-sm uppercase tracking-[0.18em] sm:tracking-[0.22em] text-foreground/70">
+          Cybersecurity &amp; AI student
+          <span aria-hidden="true" className="mx-2 text-foreground/30">
+            ·
+          </span>
+          Linux &amp; open source
+        </p>
+
+        {/* Social links */}
+        <div className="flex gap-4 justify-center mt-10">
           {SOCIAL_LINKS.map((link) => {
             const Icon = ICON_MAP[link.id];
             if (!Icon) return null;
+            const external = link.href.startsWith('http');
             return (
-              <Magnetic key={link.id} strength={0.3}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  onClick={playClick}
-                  className="group relative inline-flex items-center justify-center p-3 border-2 border-foreground bg-card text-foreground transition-all duration-300 hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] hover:bg-foreground hover:text-background rounded-none"
-                  style={{ boxShadow: '4px 4px 0px 0px currentColor' }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = 'none'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '4px 4px 0px 0px currentColor'; }}
-                >
-                  <Icon className="w-5 h-5" />
-                </a>
-              </Magnetic>
+              <a
+                key={link.id}
+                href={link.href}
+                {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                aria-label={link.label}
+                onClick={playClick}
+                onMouseEnter={playHover}
+                className="inline-flex items-center justify-center p-3 border-2 border-foreground bg-card text-foreground transition-colors duration-200 hover:bg-foreground hover:text-background rounded-none"
+              >
+                <Icon className="w-5 h-5" />
+              </a>
             );
           })}
-        </motion.div>
+        </div>
 
         {/* Resume is unavailable while a new version is prepared. */}
-        <motion.div style={{ transform: 'translateZ(80px)' }} className="mt-8 sm:mt-10">
+        <div className="mt-8 sm:mt-10">
           <button
             type="button"
             disabled
@@ -308,11 +196,10 @@ const HeroSection = () => {
           >
             <span>Resume coming soon</span>
           </button>
-        </motion.div>
-      </motion.div>
+        </div>
+      </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
+      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10" aria-hidden="true">
         <ChevronDown className="w-5 h-5 text-foreground/60 animate-bounce motion-reduce:animate-none" />
       </div>
     </section>
