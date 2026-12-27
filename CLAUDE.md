@@ -15,7 +15,7 @@ There is **no backend**. It deploys to Vercel as static files (`vercel.json`, wi
 | Framework | React 18 + TypeScript (`strict` on) |
 | Bundler | Vite 5 with SWC plugin |
 | Styling | Tailwind CSS 3 + CSS variables, `tailwindcss-animate` |
-| Animation | framer-motion, GSAP, Lenis (smooth scroll) |
+| Animation | framer-motion, Lenis (smooth scroll), Web Animations API |
 | Routing | React Router DOM v6 |
 | Icons | lucide-react |
 | Analytics | `@vercel/analytics` |
@@ -25,7 +25,7 @@ There is **no backend**. It deploys to Vercel as static files (`vercel.json`, wi
 ## Directory Structure
 
 ```
-public/                 # Served as-is: favicon.svg, resume.pdf, robots.txt, images/
+public/                 # Served as-is: favicon.svg, fonts/, robots.txt, images/
 scripts/
   generate-blog-static-pages.js   # Post-build: per-post HTML for link previews + sitemap.xml
   optimize-og-images.js           # Makes <image>_og.jpg previews from blog PNGs
@@ -35,7 +35,7 @@ src/
     constants.ts        # PROFILE, SOCIAL_LINKS, SITE_URL — single source of profile data
     blog.json           # Blog posts (markdown in `content`)
   pages/                # Index (all sections), BlogDetail (/blog/:id), NotFound
-  components/           # One file per section + effects (Terminal, CustomCursor, EasterEgg, ...)
+  components/           # One file per section + effects (Terminal, Hero, Background, EasterEgg, ...)
     ThemeProvider.tsx   # Owns theme + transition state
     ui/badge.tsx        # Only remaining shadcn primitive
   hooks/
@@ -74,16 +74,16 @@ npm run type-check   # tsc --noEmit
 
 ## Implementation Notes
 
-- `HeroSection.tsx` matrix rain uses `requestAnimationFrame` and respects `prefers-reduced-motion`; always cancel the loop in the effect cleanup.
+- `HeroSection.tsx` matrix rain uses `requestAnimationFrame`, respects `prefers-reduced-motion`, and pauses while off-screen or the tab is hidden; always cancel the loop in the effect cleanup.
 - `Terminal.tsx` registers a global Ctrl/Cmd+K listener; commands are `case` branches in its command handler.
-- The contact form opens the visitor's mail client (`mailto:`), with no network request.
+- `ContactSection.tsx` posts JSON to FormSubmit.co's AJAX endpoint for `PROFILE.email`. The first live submission triggers an activation email to the owner; if sending fails, the form shows a `mailto:` fallback.
 - `GithubGraph.tsx` shows the `Wasiq2006` GitHub calendar.
 - `SmoothScroll.tsx` runs Lenis and starts after the `loading-animation-complete` event from `LoadingPage`. It also intercepts in-page `#hash` links so they scroll through Lenis. Use `scrollToTarget()` from `src/lib/scroll.ts` for programmatic scrolling instead of `window.scrollTo`.
-- `CustomCursor.tsx` only replaces the native cursor when it can render (fine pointer, >= 768px, motion allowed) by adding `has-custom-cursor` to `<html>`; CSS hides the native cursor only under that class.
+- The resume button is intentionally disabled and `public/resume.pdf` is removed until a new resume is ready.
 - `Terminal.tsx` is a modal dialog: it traps Tab, restores focus on close, and is mounted on both `Index` and `NotFound`.
 - **ω mark:** a 9×7 dot-matrix omega defined in `src/data/omega.json`, rendered by `OmegaMark.tsx`; used only by the loading screen.
 - **Icons:** `public/favicon.svg` (tab icon: plain ω, white on black) and `public/apple-touch-icon.svg` (180px home-screen icon: ω on a faint LED grid) are the sources. After editing either, run `npm run icons` to rebuild `favicon.ico` and `apple-touch-icon.png`.
-- **Loader** (`LoadingAnimation.tsx`): ω lights up on a faint grid, pulses, then wipes up once fonts + `load` are done (capped at 3 s). Any click/key/scroll/touch skips it. It is a custom dot bitmap on purpose: Nothing's NDot font is brand-restricted, and Google's Doto has no ω glyph.
+- **Loader** (`LoadingAnimation.tsx`): ω lights up on a faint grid, pulses, then wipes up once fonts + `load` are done (capped at 1 s), animated with the Web Animations API (no GSAP). Any click/key/scroll/touch skips it. It is a custom dot bitmap on purpose: Nothing's NDot font is brand-restricted, and Google's Doto has no ω glyph.
 
 ## Git
 

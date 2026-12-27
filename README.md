@@ -39,11 +39,12 @@ The dev server runs at **http://localhost:8080**.
 ## Features
 
 - Neo-brutalist design with light and midnight-indigo themes (circular View Transition reveal)
-- Matrix-rain hero with 3D tilt, typewriter roles and reduced-motion fallbacks
-- Projects: desktop accordion index, phone swipe deck with keyboard support
-- Blog with a small built-in markdown renderer and per-post static HTML for link previews
+- Matrix-rain hero with a clear positioning line and reduced-motion fallbacks
+- Projects: desktop hover accordion, phone swipe deck with keyboard support
+- Background section combining experience and education
+- Writing with a small built-in markdown renderer and per-post static HTML for link previews
 - Interactive terminal (Ctrl/Cmd+K) with commands, history, themes and a number game
-- GitHub contribution graph, experience, education, skills and contact sections
+- GitHub contribution graph, tech stack and contact sections
 - Synthesized Web Audio sound effects with a mute toggle
 - Konami-code easter egg
 - SPA fallback on Vercel so unknown routes render the styled 404 page
@@ -55,7 +56,7 @@ The dev server runs at **http://localhost:8080**.
 - **React 18** + TypeScript
 - **Vite 5** (SWC plugin)
 - **Tailwind CSS 3** with CSS variables
-- **framer-motion**, **GSAP**, **Lenis** (smooth scrolling)
+- **framer-motion**, **Lenis** (smooth scrolling)
 - **React Router 6**
 - **lucide-react** icons
 - **@vercel/analytics**
@@ -66,13 +67,13 @@ The dev server runs at **http://localhost:8080**.
 ## Project Structure
 
 ```
-public/                  # Served as-is: favicon, resume.pdf, robots.txt, images/
+public/                  # Served as-is: favicon, fonts, robots.txt, images/
 scripts/
   generate-blog-static-pages.js   # Post-build blog HTML + sitemap.xml
   optimize-og-images.js           # Create <image>_og.jpg link-preview images
   generate-favicon.js             # Rebuild favicon.ico / apple-touch-icon.png
 src/
-  components/            # Sections and effects (Terminal, Hero, CustomCursor, ...)
+  components/            # Sections and effects (Terminal, Hero, Background, ...)
   pages/                 # Index, BlogDetail, NotFound
   data/                  # constants.ts, projects.ts, blog.json, omega.json
   hooks/                 # useTheme, useSoundEffects, use-mobile
