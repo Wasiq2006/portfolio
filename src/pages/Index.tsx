@@ -24,16 +24,17 @@ const Index = () => {
       <Navbar />
       <ScrollToTop />
       <Terminal />
-      <HeroSection />
-      <AboutSection />
-      <ProjectsSection />
-      <ExperienceSection />
-      <EducationSection />
-      <BlogSection />
-      <SkillsSection />
-      <ContactSection />
-
-      <Finale />
+      <main id="main-content">
+        <HeroSection />
+        <AboutSection />
+        <ProjectsSection />
+        <ExperienceSection />
+        <EducationSection />
+        <BlogSection />
+        <SkillsSection />
+        <ContactSection />
+        <Finale />
+      </main>
     </div>
   );
 };

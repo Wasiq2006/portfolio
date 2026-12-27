@@ -1,4 +1,5 @@
 import { useRef, useState, ReactNode, MouseEvent } from 'react';
+import { useReducedMotion } from 'framer-motion';
 
 interface MagneticProps {
   children: ReactNode;
@@ -13,8 +14,10 @@ const Magnetic = ({
 }: MagneticProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const reducedMotion = useReducedMotion();
 
   const handleMouseMove = (e: MouseEvent) => {
+    if (reducedMotion) return;
     const { clientX, clientY } = e;
     const { left, top, width, height } =
       ref.current?.getBoundingClientRect() || {
@@ -44,7 +47,9 @@ const Magnetic = ({
       onMouseLeave={handleMouseLeave}
       className={`inline-block transition-transform duration-300 ease-out ${className}`}
       style={{
-        transform: `translate3d(${position.x}px, ${position.y}px, 0)`,
+        transform: reducedMotion
+          ? undefined
+          : `translate3d(${position.x}px, ${position.y}px, 0)`,
       }}
     >
       {children}

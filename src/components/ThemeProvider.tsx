@@ -16,8 +16,17 @@ const readSavedTheme = (): Theme => {
   }
 };
 
+// Matches the inline pre-paint script and <meta name="theme-color"> in index.html.
+const THEME_COLORS: Record<Theme, string> = {
+  light: '#f5f5f5',
+  'midnight-indigo': '#222735',
+};
+
 const applyThemeClass = (theme: Theme) => {
   document.documentElement.classList.toggle('midnight-indigo', theme === 'midnight-indigo');
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', THEME_COLORS[theme]);
 };
 
 const prefersReducedMotion = () =>

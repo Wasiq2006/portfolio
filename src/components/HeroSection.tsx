@@ -1,5 +1,12 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, useScroll } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  useScroll,
+} from 'framer-motion';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import {
   Github,
@@ -31,6 +38,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const HeroSection = () => {
   const { theme } = useTheme();
+  const reducedMotion = useReducedMotion() ?? false;
   // Read by the canvas loop, so a theme change never restarts the animation.
   const themeRef = useRef(theme);
   const clearCanvasRef = useRef<() => void>();
@@ -60,7 +68,7 @@ const HeroSection = () => {
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 100]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
-    if (!containerRef.current) return;
+    if (reducedMotion || !containerRef.current) return;
     const { width, height, left, top } = containerRef.current.getBoundingClientRect();
     const x = (e.clientX - left) / width - 0.5;
     const y = (e.clientY - top) / height - 0.5;
@@ -206,14 +214,18 @@ const HeroSection = () => {
 
       {/* Main 3D Framer Motion Perspective Container */}
       <motion.div
-        style={{
-          rotateX,
-          rotateY,
-          scale: heroScale,
-          opacity: heroOpacity,
-          y: heroY,
-          transformStyle: 'preserve-3d',
-        }}
+        style={
+          reducedMotion
+            ? undefined
+            : {
+                rotateX,
+                rotateY,
+                scale: heroScale,
+                opacity: heroOpacity,
+                y: heroY,
+                transformStyle: 'preserve-3d',
+              }
+        }
         className="text-center relative z-10 pt-24 md:pt-20 max-w-4xl mx-auto"
       >
         {/* Name Title with Z-Depth Layering */}
@@ -288,12 +300,12 @@ const HeroSection = () => {
         {/* Resume button with Z-Depth Layering */}
         <motion.div style={{ transform: 'translateZ(80px)' }} className="mt-8 sm:mt-10">
           <Magnetic strength={0.15}>
-            <button
-              type="button"
-              onClick={() => {
-                playClick();
-                window.alert('Resume Currently Not Available');
-              }}
+            <a
+              href="/resume.pdf"
+              download="Wasiq-Mansoor-Resume.pdf"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={playClick}
               className="group relative inline-flex items-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 border-2 border-foreground bg-foreground text-background text-xs sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] uppercase transition-all duration-300 hover:bg-card hover:text-foreground rounded-none"
               style={{ boxShadow: '6px 6px 0px 0px currentColor' }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = 'none'; }}
@@ -301,14 +313,14 @@ const HeroSection = () => {
             >
               <span>Download Resume</span>
               <span className="w-2 h-2 border-r-2 border-b-2 border-current rotate-45 -translate-y-[1px] group-hover:translate-y-[1px] transition-transform duration-300"></span>
-            </button>
+            </a>
           </Magnetic>
         </motion.div>
       </motion.div>
 
       {/* Scroll indicator */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10">
-        <ChevronDown className="w-5 h-5 text-foreground/60 animate-bounce" />
+        <ChevronDown className="w-5 h-5 text-foreground/60 animate-bounce motion-reduce:animate-none" />
       </div>
     </section>
   );

@@ -42,9 +42,9 @@ const Terminal = () => {
         <div className="mb-2">
           <p>Welcome to Wasiq's Portfolio Terminal v1.0.0</p>
           <p>
-            I am a conversational AI. Type{' '}
-            <span className="text-green-400">help</span> for commands, or just
-            chat with me!
+            I'm Wasiq's virtual assistant. Type{' '}
+            <span className="text-green-400">help</span> for commands, or ask
+            me about Wasiq's work, skills or contact details.
           </p>
         </div>
       ),
@@ -52,11 +52,21 @@ const Terminal = () => {
   ]);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const lastFocusedRef = useRef<HTMLElement | null>(null);
 
   // Focus input when clicking anywhere in the terminal
   const handleTerminalClick = () => {
     inputRef.current?.focus();
   };
+
+  // Remember what had focus before opening so it can be restored on close.
+  const openTerminal = useCallback(() => {
+    lastFocusedRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    playTerminalOpen();
+    setIsOpen(true);
+  }, []);
 
   // Scroll to bottom on new history
   useEffect(() => {
@@ -65,17 +75,24 @@ const Terminal = () => {
     }
   }, [history, isOpen]);
 
+  // Restore focus to the opener when the dialog closes.
+  useEffect(() => {
+    if (isOpen) return;
+    lastFocusedRef.current?.focus?.();
+    lastFocusedRef.current = null;
+  }, [isOpen]);
+
   // Global keyboard shortcut
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
-        setIsOpen((prev) => {
-          const next = !prev;
-          if (next) playTerminalOpen();
-          else playTerminalClose();
-          return next;
-        });
+        if (isOpen) {
+          playTerminalClose();
+          setIsOpen(false);
+        } else {
+          openTerminal();
+        }
       }
       if (e.key === 'Escape' && isOpen) {
         playTerminalClose();
@@ -85,7 +102,29 @@ const Terminal = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, openTerminal]);
+
+  // Keep Tab / Shift+Tab inside the dialog while it is open.
+  const handleDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'Tab' || !panelRef.current) return;
+    const focusables = Array.from(
+      panelRef.current.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([tabindex="-1"])'
+      )
+    );
+    if (focusables.length === 0) return;
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    const active = document.activeElement;
+
+    if (e.shiftKey && (active === first || !panelRef.current.contains(active))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && active === last) {
+      e.preventDefault();
+      first.focus();
+    }
+  };
 
   const github = getSocialLink('github');
   const linkedin = getSocialLink('linkedin');
@@ -169,7 +208,7 @@ const Terminal = () => {
                 Email:{' '}
                 <a
                   href={`mailto:${PROFILE.email}`}
-                  className="text-white hover:underline"
+                  className="text-current hover:underline"
                 >
                   {PROFILE.email}
                 </a>
@@ -180,7 +219,7 @@ const Terminal = () => {
                   href={linkedin.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white hover:underline"
+                  className="text-current hover:underline"
                 >
                   LinkedIn Profile
                 </a>
@@ -191,7 +230,7 @@ const Terminal = () => {
                   href={github.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-white hover:underline"
+                  className="text-current hover:underline"
                 >
                   {github.href.replace('https://', '')}
                 </a>
@@ -365,19 +404,30 @@ const Terminal = () => {
       }
 
       if (cmdName === 'theme') {
-        const t = args[0];
-        if (t === 'green') {
-          setTerminalTheme('text-green-400');
+        const themes: Record<string, { label: string; className: string }> = {
+          green: { label: 'green', className: 'text-green-400' },
+          amber: { label: 'amber', className: 'text-amber-400' },
+          yellow: { label: 'amber', className: 'text-amber-400' },
+          white: { label: 'white', className: 'text-white/90' },
+        };
+        const chosen = args[0] ? themes[args[0]] : undefined;
+        if (chosen) {
+          setTerminalTheme(chosen.className);
           playSuccess();
-        } else if (t === 'amber' || t === 'yellow') {
-          setTerminalTheme('text-amber-400');
-          playSuccess();
-        } else if (t === 'white') {
-          setTerminalTheme('text-white/90');
-          playSuccess();
+          newHistory.push({
+            id: Date.now() + 1,
+            type: 'response',
+            content: `Terminal theme set to ${chosen.label}.`,
+          });
         } else {
           playError();
+          newHistory.push({
+            id: Date.now() + 1,
+            type: 'error',
+            content: <span>Usage: theme green | amber | white</span>,
+          });
         }
+        setHistory(newHistory);
         return;
       }
 
@@ -454,13 +504,21 @@ const Terminal = () => {
 
   const [touchStart, setTouchStart] = useState<number | null>(null);
 
+  // Only a drag that starts on the pull handle/header closes the terminal, so
+  // scrolling the output with a finger doesn't dismiss it.
   const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchStart(e.targetTouches[0].clientY);
+    const target = e.target as Element | null;
+    if (!target?.closest?.('[data-terminal-drag]')) {
+      setTouchStart(null);
+      return;
+    }
+    setTouchStart(e.touches[0]?.clientY ?? null);
   };
 
   const handleTouchMove = (e: React.TouchEvent) => {
     if (touchStart === null) return;
-    const currentTouch = e.targetTouches[0].clientY;
+    const currentTouch = e.touches[0]?.clientY;
+    if (currentTouch === undefined) return;
     const diff = currentTouch - touchStart;
 
     // Swipe down to close (threshold 100px)
@@ -482,10 +540,8 @@ const Terminal = () => {
           {isMobile ? 'Terminal' : 'Ctrl + K'}
         </div>
         <button
-          onClick={() => {
-            playTerminalOpen();
-            setIsOpen(true);
-          }}
+          onClick={openTerminal}
+          type="button"
           className="p-3 bg-card border border-foreground hover:bg-foreground hover:text-background transition-all duration-300 active:scale-95 rounded-none"
           style={{ boxShadow: '4px 4px 0px 0px currentColor' }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = 'none'; }}
@@ -507,36 +563,53 @@ const Terminal = () => {
       onTouchEnd={handleTouchEnd}
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Portfolio terminal"
+        onKeyDown={handleDialogKeyDown}
         className={`bg-[#0c0c0c] border border-white/20 shadow-[8px_8px_0px_0px_rgba(255,255,255,0.1)] w-full transition-all duration-300 flex flex-col font-mono text-sm md:text-base selection:bg-white/20 active:border-white/40 rounded-none overflow-hidden ${
           isMaximized ? 'h-[95vh] w-[95vw]' : 'max-w-2xl h-[600px]'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag indicator for mobile */}
-        <div className="md:hidden w-12 h-1.5 bg-white/20 rounded-none mx-auto mt-2" />
+        <div
+          data-terminal-drag
+          className="md:hidden w-12 h-1.5 bg-white/20 rounded-none mx-auto mt-2"
+        />
 
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-[#1a1a1a]">
+        <div
+          data-terminal-drag
+          className="flex items-center justify-between px-4 py-2 border-b border-white/10 bg-[#1a1a1a]"
+        >
           <div className="flex items-center gap-2">
-            <div
+            {/* Decorative window dots: pointer shortcuts mirroring the labelled
+                icon buttons on the right, which are what keyboard/AT users get. */}
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
               className="w-3 h-3 rounded-none bg-red-500 hover:bg-red-600 cursor-pointer active:scale-90 transition-transform"
               onClick={() => {
                 playTerminalClose();
                 setIsOpen(false);
               }}
-              role="button"
-              aria-label="Close terminal"
             />
-            <div
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
               className="w-3 h-3 rounded-none bg-yellow-500 hover:bg-yellow-600 cursor-pointer active:scale-90 transition-transform"
-              onClick={() => setIsMaximized(!isMaximized)}
-              role="button"
-              aria-label="Toggle maximize"
+              onClick={() => setIsMaximized(false)}
             />
-            <div
-              className="w-3 h-3 rounded-none bg-green-500 hover:bg-green-600 cursor-pointer"
-              role="button"
-              aria-label="Minimize"
+            <button
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              className="w-3 h-3 rounded-none bg-green-500 hover:bg-green-600 cursor-pointer active:scale-90 transition-transform"
+              onClick={() => setIsMaximized(true)}
             />
             <span className="ml-2 text-white/60 text-xs">
               guest@wasiq-portfolio:~
@@ -544,18 +617,20 @@ const Terminal = () => {
           </div>
           <div className="flex items-center gap-3 text-white/40">
             <button
+              type="button"
               onClick={() => setIsMaximized(!isMaximized)}
-              className="hover:text-white"
+              className="hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
               aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
             >
               {isMaximized ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
             </button>
             <button
+              type="button"
               onClick={() => {
                 playTerminalClose();
                 setIsOpen(false);
               }}
-              className="hover:text-white"
+              className="hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-white/60"
               aria-label="Close terminal"
             >
               <X size={14} />
@@ -569,11 +644,13 @@ const Terminal = () => {
           ref={scrollRef}
           onClick={handleTerminalClick}
         >
-          {history.map((entry) => (
-            <div key={entry.id} className="mb-2 break-words">
-              {entry.content}
-            </div>
-          ))}
+          <div role="log" aria-live="polite" aria-relevant="additions" aria-label="Terminal output">
+            {history.map((entry) => (
+              <div key={entry.id} className="mb-2 break-words">
+                {entry.content}
+              </div>
+            ))}
+          </div>
 
           <form onSubmit={handleSubmit} className="flex items-center gap-2">
             <span className="text-green-400 shrink-0">
@@ -588,7 +665,7 @@ const Terminal = () => {
                 playKeyTick();
               }}
               onKeyDown={handleInputKeyDown}
-              className="flex-1 bg-transparent border-none outline-none text-white focus:ring-0 p-0"
+              className="flex-1 bg-transparent border-none outline-none text-current focus:ring-0 p-0"
               autoFocus
               spellCheck={false}
               autoComplete="off"

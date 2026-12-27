@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -36,14 +34,8 @@
 
     --radius: 0px;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 20%;
-    --sidebar-primary: 0 0% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 95%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 85%;
-    --sidebar-ring: 0 0% 50%;
+    /* RGB triplet of --foreground, for rgba(var(--foreground-rgb), alpha). */
+    --foreground-rgb: 13, 13, 13;
   }
 
   /* Midnight Indigo Theme */
@@ -76,14 +68,7 @@
     --input: 225 22% 25%;
     --ring: 35 73% 94%;
 
-    --sidebar-background: 225 22% 18%;
-    --sidebar-foreground: 35 73% 94%;
-    --sidebar-primary: 35 73% 94%;
-    --sidebar-primary-foreground: 225 22% 17%;
-    --sidebar-accent: 35 60% 50%;
-    --sidebar-accent-foreground: 225 22% 17%;
-    --sidebar-border: 225 22% 25%;
-    --sidebar-ring: 35 73% 94%;
+    --foreground-rgb: 251, 242, 229;
   }
 }
 
@@ -102,22 +87,24 @@
     background-attachment: fixed;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    body {
-      cursor: none;
-    }
-    a,
-    button,
-    [role='button'],
-    input,
-    textarea,
-    select {
-      cursor: none !important;
-    }
+  /* Keep anchor targets clear of the fixed navbar. */
+  section[id],
+  main[id] {
+    scroll-margin-top: 4.5rem;
   }
 
-  html {
-    scroll-behavior: smooth;
+  /* Set by CustomCursor only when the custom cursor is actually rendered
+     (fine pointer, >= 768px, motion allowed), so the native cursor is never
+     hidden without a replacement. */
+  html.has-custom-cursor,
+  html.has-custom-cursor body,
+  html.has-custom-cursor a,
+  html.has-custom-cursor button,
+  html.has-custom-cursor [role='button'],
+  html.has-custom-cursor input,
+  html.has-custom-cursor textarea,
+  html.has-custom-cursor select {
+    cursor: none !important;
   }
 }
 
@@ -140,57 +127,8 @@
     @apply uppercase text-xs tracking-[0.2em] text-foreground hover:text-foreground/70 font-medium transition-colors duration-300;
   }
 
-  /* Theme-aware hardcoded colors */
-  :is(body, .light-theme) {
-    --theme-white: #f5f5f0;
-    --theme-black: #0a0a0a;
-    --theme-border-color: #000000;
-  }
-
-  :is(html.midnight-indigo) {
-    --theme-white: hsl(var(--card));
-    --theme-black: hsl(var(--foreground));
-    --theme-border-color: hsl(225 22% 35%);
-  }
-
-  /* Override hardcoded color utilities */
-  .bg-white {
-    @apply !bg-card transition-colors duration-300;
-  }
-
-  .text-black {
-    @apply !text-foreground transition-colors duration-300;
-  }
-
   .text-white {
     @apply transition-colors duration-300;
-  }
-
-  .bg-black {
-    @apply !bg-primary transition-colors duration-300;
-  }
-
-  .border-black {
-    @apply !border-foreground/50 transition-colors duration-300;
-  }
-
-  /* Special case for borders that should be more prominent */
-  .border-4.border-black,
-  .border-3.border-black,
-  .border-2.border-black,
-  .border.border-black {
-    @apply !border-foreground transition-colors duration-300;
-  }
-
-  /* Text colors within dark backgrounds */
-  .bg-black .text-white,
-  .bg-primary .text-white {
-    @apply !text-primary-foreground;
-  }
-
-  /* Icon fill colors */
-  .fill-black {
-    @apply !fill-foreground transition-colors duration-300;
   }
 
   .fade-in {
@@ -337,7 +275,6 @@ html.theme-switching *::after {
 
   .easter-egg-gold {
     --primary: 45 100% 50% !important;
-    --brand-green: 45 100% 50% !important;
     --foreground: 0 0% 0% !important;
     filter: sepia(0.5) contrast(1.2);
   }
@@ -369,7 +306,8 @@ html.theme-switching *::after {
 }
 
 /* ========== EXPLICIT THEME-AWARE COLOR OVERRIDES ========== */
-/* These rules are outside @layer to ensure they apply correctly */
+/* Map the few hardcoded black/white utilities used in the markup onto theme
+   tokens. Kept outside @layer so they win over Tailwind's generated utilities. */
 
 /* Background colors */
 .bg-white {

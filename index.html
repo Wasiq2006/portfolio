@@ -10,11 +10,31 @@
     />
     <meta name="author" content="Wasiq Mansoor" />
     <meta name="theme-color" content="#f5f5f5" />
+    <!-- Apply the saved theme before first paint so dark-theme visitors don't get a light flash. Keep in sync with ThemeProvider.tsx. -->
+    <script>
+      (function () {
+        try {
+          if (localStorage.getItem('theme') === 'midnight-indigo') {
+            document.documentElement.classList.add('midnight-indigo');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', '#222735');
+          }
+        } catch (e) {
+          /* Storage blocked (private mode): fall back to the light theme. */
+        }
+      })();
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <link rel="canonical" href="https://www.wasiq.tech/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+    />
 
     <!-- Open Graph / WhatsApp Preview Meta Tags -->
     <meta property="og:type" content="website" />
@@ -27,6 +47,7 @@
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Wasiq Mansoor - Cyber Security and Artificial Intelligence portfolio" />
 
     <!-- Twitter Card Meta Tags -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -34,9 +55,32 @@
     <meta name="twitter:title" content="Wasiq Mansoor | Cyber Security &amp; Artificial Intelligence" />
     <meta name="twitter:description" content="Portfolio of Wasiq Mansoor - Cyber Security &amp; Artificial Intelligence, specializing in infrastructure security, threat prevention, computer vision, and Linux system administration." />
     <meta name="twitter:image" content="https://www.wasiq.tech/images/Banner_og.jpg" />
+    <meta name="twitter:image:alt" content="Wasiq Mansoor - Cyber Security and Artificial Intelligence portfolio" />
+
+    <script id="structured-data" type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Wasiq Mansoor",
+        "url": "https://www.wasiq.tech/",
+        "jobTitle": "Cybersecurity & AI Student",
+        "description": "Computer Science student specializing in cybersecurity, Linux system administration and artificial intelligence.",
+        "email": "mailto:wasiqmansoor2006@gmail.com",
+        "sameAs": [
+          "https://github.com/Wasiq2006",
+          "https://www.linkedin.com/in/muhammad-wasiq-mansoor-35332927a"
+        ]
+      }
+    </script>
   </head>
 
   <body>
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[200] focus:px-4 focus:py-2 focus:bg-foreground focus:text-background focus:font-bold focus:border-2 focus:border-foreground"
+    >
+      Skip to content
+    </a>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
