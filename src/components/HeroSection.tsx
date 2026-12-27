@@ -74,9 +74,26 @@ const HeroSection = () => {
 
     let lastFrameTime = 0;
     const frameInterval = 45; // ~22fps matrix speed
-    let animationId: number;
+    let animationId: number | null = null;
+    let running = false;
+    let onScreen = true;
+
+    const stop = () => {
+      running = false;
+      if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+    };
+
+    const start = () => {
+      if (running || document.hidden || !onScreen) return;
+      running = true;
+      animationId = requestAnimationFrame(draw);
+    };
 
     const draw = (timestamp: number) => {
+      if (!running) return;
       animationId = requestAnimationFrame(draw);
 
       if (timestamp - lastFrameTime < frameInterval) return;
@@ -128,9 +145,28 @@ const HeroSection = () => {
       }
     };
 
-    animationId = requestAnimationFrame(draw);
+    // Only animate while the hero is on screen and the tab is visible.
+    const observer =
+      'IntersectionObserver' in window
+        ? new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting;
+            if (onScreen) start();
+            else stop();
+          })
+        : null;
+    observer?.observe(canvas);
+
+    const onVisibility = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    start();
     return () => {
-      cancelAnimationFrame(animationId);
+      stop();
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', resize);
       clearCanvasRef.current = undefined;
     };
