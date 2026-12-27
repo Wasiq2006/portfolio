@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectIndex from '@/components/projects/ProjectIndex';
 import ProjectDeck from '@/components/projects/ProjectDeck';
@@ -26,11 +26,13 @@ describe('projects data', () => {
 });
 
 describe('ProjectIndex (desktop)', () => {
-  it('opens the first project by default and one row at a time', () => {
-    withRouter(<ProjectIndex projects={PROJECTS} />);
-    const [first, second] = screen.getAllByRole('button', { expanded: undefined });
+  const headers = () => screen.getAllByRole('button');
 
-    expect(first).toHaveAttribute('aria-expanded', 'true');
+  it('starts with all projects collapsed and toggles one row at a time on click', () => {
+    withRouter(<ProjectIndex projects={PROJECTS} />);
+    const [first, second] = headers();
+
+    expect(first).toHaveAttribute('aria-expanded', 'false');
     expect(second).toHaveAttribute('aria-expanded', 'false');
 
     fireEvent.click(second);
@@ -39,6 +41,56 @@ describe('ProjectIndex (desktop)', () => {
 
     fireEvent.click(second);
     expect(second).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('opens on mouse hover after an intent delay and auto-collapses on leave', () => {
+    vi.useFakeTimers();
+    try {
+      withRouter(<ProjectIndex projects={PROJECTS} />);
+      const [first, second] = headers();
+      const secondRow = second.closest('li')!;
+
+      fireEvent.pointerOver(secondRow, { pointerType: 'mouse', relatedTarget: null });
+      act(() => vi.advanceTimersByTime(100));
+      expect(second).toHaveAttribute('aria-expanded', 'false');
+
+      act(() => vi.advanceTimersByTime(30));
+      expect(second).toHaveAttribute('aria-expanded', 'true');
+      expect(first).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.pointerOut(secondRow, { pointerType: 'mouse', relatedTarget: null });
+      act(() => vi.advanceTimersByTime(200));
+      expect(second).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('ignores touch hover, pins on click, and closes on Escape', () => {
+    vi.useFakeTimers();
+    try {
+      withRouter(<ProjectIndex projects={PROJECTS} />);
+      const [, second] = headers();
+      const secondRow = second.closest('li')!;
+
+      fireEvent.pointerOver(secondRow, { pointerType: 'touch', relatedTarget: null });
+      act(() => vi.advanceTimersByTime(150));
+      expect(second).toHaveAttribute('aria-expanded', 'false');
+
+      fireEvent.pointerOver(secondRow, { pointerType: 'mouse', relatedTarget: null });
+      act(() => vi.advanceTimersByTime(130));
+      expect(second).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.click(second);
+      fireEvent.pointerOut(secondRow, { pointerType: 'mouse', relatedTarget: null });
+      act(() => vi.advanceTimersByTime(300));
+      expect(second).toHaveAttribute('aria-expanded', 'true');
+
+      fireEvent.keyDown(window, { key: 'Escape' });
+      expect(second).toHaveAttribute('aria-expanded', 'false');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows only the buttons a project has links for', () => {
