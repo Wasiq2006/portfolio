@@ -5,6 +5,7 @@ import {
   Mail,
   Copy,
   Check,
+  X,
   Github,
   Linkedin,
   Send,
@@ -20,27 +21,67 @@ const contactSocials = SOCIAL_LINKS.filter((l) => l.id !== 'email');
 
 const ContactSection = () => {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [formError, setFormError] = useState<string | null>(null);
+  const [sendStatus, setSendStatus] = useState<string | null>(null);
+
+  const updateField = (field: 'name' | 'email' | 'message', value: string) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    if (formError) setFormError(null);
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.email || !form.message) {
+    const name = form.name.trim();
+    const email = form.email.trim();
+    const message = form.message.trim();
+    if (!name || !email || !message) {
       playPop();
+      setFormError('Please fill in your name, email, and message.');
+      setSendStatus(null);
       return;
     }
     playSuccess();
-    const subject = encodeURIComponent(`New Message from ${form.name}`);
+    setFormError(null);
+    setSendStatus(
+      `Opening your email app. If nothing happens, email ${PROFILE.email} directly.`
+    );
+    const subject = encodeURIComponent(`New Message from ${name}`);
     const body = encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`
+      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
     );
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
   };
 
-  const copyEmail = () => {
-    navigator.clipboard.writeText(PROFILE.email);
+  const copyEmail = async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(PROFILE.email);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      // Fallback for browsers / contexts without the async Clipboard API.
+      try {
+        const textarea = document.createElement('textarea');
+        textarea.value = PROFILE.email;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand('copy');
+        document.body.removeChild(textarea);
+      } catch {
+        copied = false;
+      }
+    }
     playPop();
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopyState(copied ? 'copied' : 'failed');
+    setTimeout(() => setCopyState('idle'), copied ? 2000 : 3000);
   };
 
   return (
@@ -66,16 +107,38 @@ const ContactSection = () => {
                 <p className="font-mono text-sm break-all">{PROFILE.email}</p>
               </div>
               <button
+                type="button"
                 onClick={copyEmail}
                 className="p-2 hover:bg-foreground/10 rounded-none transition-colors relative"
-                title="Copy email"
-                aria-label={copied ? 'Email copied' : 'Copy email address'}
+                title={
+                  copyState === 'copied'
+                    ? 'Copied!'
+                    : copyState === 'failed'
+                      ? 'Copy failed — select the address and copy it'
+                      : 'Copy email'
+                }
+                aria-label={
+                  copyState === 'copied'
+                    ? 'Email copied'
+                    : copyState === 'failed'
+                      ? 'Copy failed'
+                      : 'Copy email address'
+                }
               >
-                {copied ? (
+                {copyState === 'copied' ? (
                   <Check className="w-4 h-4 text-green-600" />
+                ) : copyState === 'failed' ? (
+                  <X className="w-4 h-4 text-red-500" />
                 ) : (
                   <Copy className="w-4 h-4 text-foreground/40" />
                 )}
+                <span role="status" className="sr-only">
+                  {copyState === 'copied'
+                    ? 'Email address copied to clipboard'
+                    : copyState === 'failed'
+                      ? 'Could not copy email address'
+                      : ''}
+                </span>
               </button>
             </div>
           </div>
@@ -115,7 +178,9 @@ const ContactSection = () => {
               required
               placeholder=" "
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              aria-invalid={formError ? true : undefined}
+              aria-describedby={formError ? 'contact-form-error' : undefined}
+              onChange={(e) => updateField('name', e.target.value)}
               className="peer w-full bg-transparent border-2 border-foreground/10 px-4 py-4 text-foreground focus:outline-none focus:border-foreground transition-colors rounded-none"
             />
             <label
@@ -133,7 +198,9 @@ const ContactSection = () => {
               required
               placeholder=" "
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              aria-invalid={formError ? true : undefined}
+              aria-describedby={formError ? 'contact-form-error' : undefined}
+              onChange={(e) => updateField('email', e.target.value)}
               className="peer w-full bg-transparent border-2 border-foreground/10 px-4 py-4 text-foreground focus:outline-none focus:border-foreground transition-colors rounded-none"
             />
             <label
@@ -151,7 +218,9 @@ const ContactSection = () => {
               rows={5}
               placeholder=" "
               value={form.message}
-              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              aria-invalid={formError ? true : undefined}
+              aria-describedby={formError ? 'contact-form-error' : undefined}
+              onChange={(e) => updateField('message', e.target.value)}
               className="peer w-full bg-transparent border-2 border-foreground/10 px-4 py-4 text-foreground focus:outline-none focus:border-foreground transition-colors resize-none rounded-none"
             />
             <label
@@ -162,13 +231,31 @@ const ContactSection = () => {
             </label>
           </div>
 
+          {formError && (
+            <p
+              id="contact-form-error"
+              role="alert"
+              className="text-sm font-mono text-red-500 border-l-4 border-red-500 pl-3"
+            >
+              {formError}
+            </p>
+          )}
+          {sendStatus && (
+            <p
+              role="status"
+              className="text-sm font-mono text-foreground/80 border-l-4 border-foreground pl-3"
+            >
+              {sendStatus}
+            </p>
+          )}
+
           <button
             type="submit"
             onClick={playClick}
             className="w-full group relative flex items-center justify-center gap-3 px-8 py-4 bg-foreground text-background font-mono uppercase tracking-widest overflow-hidden transition-all duration-300 hover:-translate-y-1 active:scale-95 active:shadow-none touch-manipulation rounded-none"
-            style={{ boxShadow: '8px 8px 0px 0px rgba(var(--foreground-rgb, 0 0 0), 0.2)' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px rgba(var(--foreground-rgb, 0 0 0), 0.5)'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px rgba(var(--foreground-rgb, 0 0 0), 0.2)'; }}
+            style={{ boxShadow: '8px 8px 0px 0px rgba(var(--foreground-rgb, 0, 0, 0), 0.2)' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px rgba(var(--foreground-rgb, 0, 0, 0), 0.5)'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px rgba(var(--foreground-rgb, 0, 0, 0), 0.2)'; }}
           >
             <span className="relative z-10 font-bold">Send Email</span>
             <Send className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform" />
