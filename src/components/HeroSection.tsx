@@ -192,10 +192,10 @@ const HeroSection = () => {
         </h1>
 
         <p className="mt-7 font-mono text-[11px] sm:text-sm uppercase tracking-[0.18em] sm:tracking-[0.22em] text-foreground/70">
-          Cybersecurity &amp; AI student
-          <span aria-hidden="true" className="mx-2 text-foreground/30">
+          Cybersecurity &amp; AI student{' '}
+          <span aria-hidden="true" className="mx-1.5 text-foreground/30">
             ·
-          </span>
+          </span>{' '}
           Linux &amp; open source
         </p>
 
