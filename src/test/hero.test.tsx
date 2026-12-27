@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import HeroSection from '@/components/HeroSection';
 import ThemeProvider from '@/components/ThemeProvider';
 
@@ -29,10 +29,22 @@ describe('HeroSection', () => {
     expect(screen.queryByText(/Security Researcher/i)).toBeNull();
   });
 
-  it('keeps the resume disabled and does not link to the old PDF', () => {
+  it('shows the square domain tags', () => {
+    renderHero();
+
+    expect(screen.getByText('Cyber Security')).toBeInTheDocument();
+    expect(screen.getByText('Artificial Intelligence')).toBeInTheDocument();
+    expect(screen.getByText('Linux')).toBeInTheDocument();
+  });
+
+  it('keeps the resume button clickable and says it is not available', () => {
     const { container } = renderHero();
 
     expect(container.querySelector('a[href="/resume.pdf"]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Resume coming soon' })).toBeDisabled();
+    const resume = screen.getByRole('button', { name: /resume/i });
+    expect(resume).toBeEnabled();
+
+    fireEvent.click(resume);
+    expect(screen.getByRole('status')).toHaveTextContent('Resume not available');
   });
 });

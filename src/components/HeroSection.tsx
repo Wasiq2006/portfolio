@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import {
   Github,
@@ -21,6 +21,7 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 
 const HeroSection = () => {
   const { theme } = useTheme();
+  const [resumeNotice, setResumeNotice] = useState(false);
   // Read by the canvas loop, so a theme change never restarts the animation.
   const themeRef = useRef(theme);
   const clearCanvasRef = useRef<() => void>();
@@ -199,6 +200,19 @@ const HeroSection = () => {
           Linux &amp; open source
         </p>
 
+        {/* Domain tags */}
+        <div className="flex flex-wrap gap-2 justify-center mt-8 max-w-md mx-auto">
+          {['Cyber Security', 'Artificial Intelligence', 'Linux'].map((tech) => (
+            <span
+              key={tech}
+              onMouseEnter={playHover}
+              className="px-3 py-1 font-mono text-xs border-2 border-foreground/40 bg-card/60 backdrop-blur-sm text-foreground/90 font-bold tracking-wider hover:bg-foreground hover:text-background transition-all duration-300 cursor-default rounded-none shadow-sm"
+            >
+              {tech}
+            </span>
+          ))}
+        </div>
+
         {/* Social links */}
         <div className="flex gap-4 justify-center mt-10">
           {SOCIAL_LINKS.map((link) => {
@@ -221,17 +235,37 @@ const HeroSection = () => {
           })}
         </div>
 
-        {/* Resume is unavailable while a new version is prepared. */}
-        <div className="mt-8 sm:mt-10">
+        {/* Resume button reports that the new resume is not ready yet. */}
+        <div className="mt-8 sm:mt-10 flex flex-col items-center">
           <button
             type="button"
-            disabled
-            aria-disabled="true"
-            title="Resume is being updated"
-            className="inline-flex items-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 border-2 border-foreground/30 bg-transparent text-foreground/40 text-xs sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] uppercase cursor-not-allowed rounded-none"
+            aria-describedby={resumeNotice ? 'resume-not-available' : undefined}
+            onClick={() => {
+              playClick();
+              setResumeNotice(true);
+            }}
+            onMouseEnter={(e) => {
+              playHover();
+              (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+            }}
+            className="group relative inline-flex items-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 border-2 border-foreground bg-foreground text-background text-xs sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] uppercase transition-all duration-300 hover:bg-card hover:text-foreground rounded-none"
+            style={{ boxShadow: '6px 6px 0px 0px currentColor' }}
+            onMouseLeave={(e) => {
+              (e.currentTarget as HTMLElement).style.boxShadow = '6px 6px 0px 0px currentColor';
+            }}
           >
-            <span>Resume coming soon</span>
+            <span>Resume</span>
+            <span className="w-2 h-2 border-r-2 border-b-2 border-current rotate-45 -translate-y-[1px] group-hover:translate-y-[1px] transition-transform duration-300" />
           </button>
+          <p
+            id="resume-not-available"
+            role="status"
+            className={`mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-foreground/70 transition-opacity duration-200 ${
+              resumeNotice ? 'opacity-100' : 'opacity-0'
+            }`}
+          >
+            {resumeNotice ? 'Resume not available' : '\u00A0'}
+          </p>
         </div>
       </div>
 
