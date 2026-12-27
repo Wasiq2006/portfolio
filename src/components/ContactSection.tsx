@@ -18,39 +18,79 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 };
 
 const contactSocials = SOCIAL_LINKS.filter((l) => l.id !== 'email');
+const FORM_ENDPOINT = `https://formsubmit.co/ajax/${PROFILE.email}`;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const ContactSection = () => {
   const [form, setForm] = useState({ name: '', email: '', message: '' });
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [formError, setFormError] = useState<string | null>(null);
   const [sendStatus, setSendStatus] = useState<string | null>(null);
+  const [submitState, setSubmitState] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
 
   const updateField = (field: 'name' | 'email' | 'message', value: string) => {
     setForm((prev) => ({ ...prev, [field]: value }));
     if (formError) setFormError(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitState === 'sending') return;
+
     const name = form.name.trim();
     const email = form.email.trim();
     const message = form.message.trim();
+
     if (!name || !email || !message) {
       playPop();
       setFormError('Please fill in your name, email, and message.');
       setSendStatus(null);
+      setSubmitState('idle');
       return;
     }
-    playSuccess();
+    if (!EMAIL_PATTERN.test(email)) {
+      playPop();
+      setFormError('Please enter a valid email address.');
+      setSendStatus(null);
+      setSubmitState('idle');
+      return;
+    }
+
     setFormError(null);
-    setSendStatus(
-      `Opening your email app. If nothing happens, email ${PROFILE.email} directly.`
-    );
-    const subject = encodeURIComponent(`New Message from ${name}`);
-    const body = encodeURIComponent(
-      `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
-    );
-    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setSendStatus(null);
+    setSubmitState('sending');
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: `Portfolio message from ${name}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      if (!res.ok) throw new Error(`Form request failed with ${res.status}`);
+      const result = (await res.json().catch(() => ({}))) as { success?: boolean | string };
+      if (result.success === false || result.success === 'false') {
+        throw new Error('Form service rejected the message');
+      }
+
+      playSuccess();
+      setSubmitState('success');
+      setSendStatus("Message sent. I'll get back to you soon.");
+      setForm({ name: '', email: '', message: '' });
+    } catch {
+      playPop();
+      setSubmitState('error');
+      setFormError('Message could not be sent right now. Please email me directly instead.');
+    }
   };
 
   const copyEmail = async () => {
@@ -170,7 +210,7 @@ const ContactSection = () => {
         </div>
 
         {/* Right Column: Form */}
-        <form onSubmit={handleSubmit} className="space-y-6">
+        <form onSubmit={handleSubmit} noValidate aria-busy={submitState === 'sending'} className="space-y-6">
           <div className="group relative">
             <input
               id="contact-name"
@@ -232,13 +272,21 @@ const ContactSection = () => {
           </div>
 
           {formError && (
-            <p
+            <div
               id="contact-form-error"
               role="alert"
-              className="text-sm font-mono text-red-500 border-l-4 border-red-500 pl-3"
+              className="text-sm font-mono text-red-500 border-l-4 border-red-500 pl-3 space-y-2"
             >
-              {formError}
-            </p>
+              <p>{formError}</p>
+              {submitState === 'error' && (
+                <a
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-block underline hover:no-underline"
+                >
+                  Open email app instead
+                </a>
+              )}
+            </div>
           )}
           {sendStatus && (
             <p
@@ -251,13 +299,16 @@ const ContactSection = () => {
 
           <button
             type="submit"
+            disabled={submitState === 'sending'}
             onClick={playClick}
-            className="w-full group relative flex items-center justify-center gap-3 px-8 py-4 bg-foreground text-background font-mono uppercase tracking-widest overflow-hidden transition-all duration-300 hover:-translate-y-1 active:scale-95 active:shadow-none touch-manipulation rounded-none"
+            className="w-full group relative flex items-center justify-center gap-3 px-8 py-4 bg-foreground text-background font-mono uppercase tracking-widest overflow-hidden transition-all duration-300 hover:-translate-y-1 active:scale-95 active:shadow-none touch-manipulation rounded-none disabled:opacity-70 disabled:cursor-wait disabled:hover:translate-y-0"
             style={{ boxShadow: '8px 8px 0px 0px rgba(var(--foreground-rgb, 0, 0, 0), 0.2)' }}
             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px rgba(var(--foreground-rgb, 0, 0, 0), 0.5)'; }}
             onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px rgba(var(--foreground-rgb, 0, 0, 0), 0.2)'; }}
           >
-            <span className="relative z-10 font-bold">Send Email</span>
+            <span className="relative z-10 font-bold">
+              {submitState === 'sending' ? 'Sending...' : 'Send Email'}
+            </span>
             <Send className="w-4 h-4 relative z-10 group-hover:translate-x-1 transition-transform" />
             <div className="absolute inset-0 bg-foreground translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
           </button>
