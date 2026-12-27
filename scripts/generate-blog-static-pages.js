@@ -67,6 +67,26 @@ blogData.blogs.forEach((post) => {
   html = html.replace(/<meta\s+property="og:image:secure_url"\s+content=".*?"\s*\/?>/gi, `<meta property="og:image:secure_url" content="${imageUrl}" />`);
   html = html.replace(/<meta\s+property="og:image:type"\s+content=".*?"\s*\/?>/gi, `<meta property="og:image:type" content="${imageType}" />`);
   html = html.replace(/<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/gi, `<meta name="twitter:image" content="${imageUrl}" />`);
+  html = html.replace(/<meta\s+property="og:image:alt"\s+content=".*?"\s*\/?>/gi, `<meta property="og:image:alt" content="${title} | Wasiq Mansoor" />`);
+  html = html.replace(/<meta\s+name="twitter:image:alt"\s+content=".*?"\s*\/?>/gi, `<meta name="twitter:image:alt" content="${title} | Wasiq Mansoor" />`);
+
+  // Swap the homepage Person JSON-LD for a BlogPosting entry.
+  const blogPostingLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.brief,
+    datePublished: post.publishedAt,
+    image: imageUrl,
+    url: postUrl,
+    mainEntityOfPage: postUrl,
+    author: { '@type': 'Person', name: 'Wasiq Mansoor', url: `${SITE_URL}/` },
+  };
+  const ldJson = JSON.stringify(blogPostingLd).replace(/</g, '\\u003c');
+  html = html.replace(
+    /<script id="structured-data" type="application\/ld\+json">[\s\S]*?<\/script>/i,
+    `<script id="structured-data" type="application/ld+json">${ldJson}</script>`
+  );
 
   // Ensure output directory dist/blog/[id]
   const blogPostDir = path.join(distDir, 'blog', post.id);
@@ -84,9 +104,15 @@ blogData.blogs.forEach((post) => {
 });
 
 // Generate sitemap.xml from blog.json so new posts are never left out.
-const today = new Date().toISOString().slice(0, 10);
+// The home lastmod uses the newest post date instead of the build date so it
+// only changes when content actually changes.
+const latestPostDate =
+  blogData.blogs
+    .map((post) => post.publishedAt)
+    .sort()
+    .at(-1) ?? new Date().toISOString().slice(0, 10);
 const sitemapEntries = [
-  { loc: `${SITE_URL}/`, lastmod: today, changefreq: 'weekly', priority: '1.0' },
+  { loc: `${SITE_URL}/`, lastmod: latestPostDate, changefreq: 'weekly', priority: '1.0' },
   ...blogData.blogs.map((post) => ({
     loc: `${SITE_URL}/blog/${post.id}`,
     lastmod: post.publishedAt,

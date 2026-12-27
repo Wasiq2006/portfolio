@@ -43,6 +43,9 @@ const BlogDetail = () => {
       ['meta[name="twitter:title"]', blog.title],
       ['meta[name="twitter:description"]', blog.brief],
       ['meta[name="twitter:image"]', ogImageUrl],
+      ['meta[property="og:image:alt"]', blog.title],
+      ['meta[name="twitter:image:alt"]', blog.title],
+      ['meta[property="og:type"]', 'article'],
       ['link[rel="canonical"]', `${SITE_URL}/blog/${blog.id}`, 'href'],
     ];
 
@@ -64,17 +67,10 @@ const BlogDetail = () => {
     };
   }, [blog]);
 
-  // Handle navigation back to blog section
+  // Navigate back to the blog section; SmoothScroll scrolls to the #blog hash.
   const handleBackToBlog = () => {
     playClick();
-    navigate('/');
-    // Scroll to blog section after navigation
-    setTimeout(() => {
-      const blogElement = document.getElementById('blog');
-      if (blogElement) {
-        blogElement.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 0);
+    navigate('/#blog');
   };
 
   if (!blog) {
@@ -99,7 +95,8 @@ const BlogDetail = () => {
 
   // Render formatted inline markdown (links, bold, italic, inline code)
   const renderFormattedText = (text: string): React.ReactNode => {
-    const regex = /(\[.*?\]\(.*?\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
+    // Link URLs may contain one level of balanced parentheses (e.g. Wikipedia).
+    const regex = /(\[[^\]]*\]\((?:[^()]|\([^()]*\))*\)|\*\*[^*]+\*\*|\*[^*\n]+\*|`[^`]+`)/g;
     const parts: React.ReactNode[] = [];
     let lastIndex = 0;
     let match: RegExpExecArray | null;
@@ -110,9 +107,9 @@ const BlogDetail = () => {
       }
       const token = match[0];
       if (token.startsWith('[')) {
-        const lastBracketIndex = token.lastIndexOf(']');
-        const linkText = token.slice(1, lastBracketIndex);
-        let url = token.slice(lastBracketIndex + 2, token.length - 1).trim();
+        const linkMatch = token.match(/^\[([^\]]*)\]\(([\s\S]*)\)$/);
+        const linkText = linkMatch ? linkMatch[1] : token;
+        let url = linkMatch ? linkMatch[2].trim() : '';
         if (!url.startsWith('http://') && !url.startsWith('https://') && !url.startsWith('mailto:') && !url.startsWith('#') && !url.startsWith('/')) {
           url = `https://${url}`;
         }
@@ -120,8 +117,8 @@ const BlogDetail = () => {
           <a
             key={match.index}
             href={url}
-            target="_blank"
-            rel="noopener noreferrer"
+            target={url.startsWith('#') ? undefined : '_blank'}
+            rel={url.startsWith('#') ? undefined : 'noopener noreferrer'}
             className="text-blue-600 dark:text-blue-400 font-bold underline decoration-2 underline-offset-2 hover:text-blue-800 dark:hover:text-blue-300 transition-colors"
             onClick={(e) => e.stopPropagation()}
           >
@@ -155,19 +152,44 @@ const BlogDetail = () => {
     const elements: JSX.Element[] = [];
     let inCodeBlock = false;
     let codeContent = '';
-    let codeLanguage = '';
-    let listItems: string[] = [];
+    let pendingList: { ordered: boolean; items: string[]; start: number } | null = null;
 
-    lines.forEach((line, idx) => {
+    const flushList = () => {
+      if (!pendingList) return;
+      const { ordered, items, start } = pendingList;
+      const className =
+        'list-inside mb-6 space-y-2 bg-card border-l-4 border-foreground p-4 sm:p-6 rounded-none text-sm sm:text-base ' +
+        (ordered ? 'list-decimal' : 'list-disc');
+      const children = items.map((item, i) => (
+        <li key={i} className="text-foreground/80 font-medium break-words">
+          {renderFormattedText(item)}
+        </li>
+      ));
+      elements.push(
+        ordered ? (
+          <ol key={`list-${start}`} className={className}>
+            {children}
+          </ol>
+        ) : (
+          <ul key={`list-${start}`} className={className}>
+            {children}
+          </ul>
+        )
+      );
+      pendingList = null;
+    };
+
+    for (let idx = 0; idx < lines.length; idx++) {
+      const line = lines[idx];
       const trimmed = line.trim();
 
-      // Handle code blocks
-      if (trimmed.startsWith('```')) {
-        if (inCodeBlock) {
+      // Code blocks (fenced with ```)
+      if (inCodeBlock) {
+        if (trimmed.startsWith('```')) {
           elements.push(
             <pre
               key={`code-${idx}`}
-              className="bg-black text-green-400 p-4 sm:p-6 rounded-none border-2 sm:border-4 border-foreground my-6 sm:my-8 overflow-x-auto font-mono text-xs sm:text-sm max-w-full"
+              className="bg-[#0c0c0c] text-green-400 p-4 sm:p-6 rounded-none border-2 sm:border-4 border-foreground my-6 sm:my-8 overflow-x-auto font-mono text-xs sm:text-sm max-w-full"
               style={{ boxShadow: '4px 4px 0px 0px currentColor' }}
             >
               <code>{codeContent}</code>
@@ -175,14 +197,37 @@ const BlogDetail = () => {
           );
           inCodeBlock = false;
           codeContent = '';
-          codeLanguage = '';
         } else {
-          inCodeBlock = true;
-          codeLanguage = trimmed.replace('```', '').trim();
+          codeContent += line + '\n';
         }
-      } else if (inCodeBlock) {
-        codeContent += line + '\n';
-      } else if (trimmed.startsWith('![') && trimmed.includes('](')) {
+        continue;
+      }
+      if (trimmed.startsWith('```')) {
+        flushList();
+        inCodeBlock = true;
+        codeContent = '';
+        continue;
+      }
+
+      // Lists (unordered: * / -, ordered: 1.)
+      const isUnordered = trimmed.startsWith('* ') || trimmed.startsWith('- ');
+      const orderedMatch = trimmed.match(/^\d+\.\s+/);
+      if (isUnordered || orderedMatch) {
+        const ordered = Boolean(orderedMatch);
+        const itemText = isUnordered
+          ? trimmed.slice(2).trim()
+          : trimmed.slice(orderedMatch![0].length).trim();
+        if (pendingList && pendingList.ordered === ordered) {
+          pendingList.items.push(itemText);
+        } else {
+          flushList();
+          pendingList = { ordered, items: [itemText], start: idx };
+        }
+        continue;
+      }
+      flushList();
+
+      if (trimmed.startsWith('![') && trimmed.includes('](')) {
         // Banner / Content Image matching Brutalist Design (Image 2)
         const alt = trimmed.slice(2, trimmed.indexOf(']'));
         const url = trimmed.slice(trimmed.indexOf('(') + 1, trimmed.lastIndexOf(')'));
@@ -195,6 +240,8 @@ const BlogDetail = () => {
               <img
                 src={url}
                 alt={alt}
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-cover max-h-[500px] rounded-none block"
               />
             </div>
@@ -218,12 +265,13 @@ const BlogDetail = () => {
             className="my-8 sm:my-10 flex flex-col items-center w-full"
           >
             <div
-              className="relative w-full max-w-3xl aspect-video border-4 border-foreground bg-black overflow-hidden rounded-none"
+              className="relative w-full max-w-3xl aspect-video border-4 border-foreground bg-[#0c0c0c] overflow-hidden rounded-none"
               style={{ boxShadow: '6px 6px 0px 0px currentColor' }}
             >
               <iframe
                 src={videoSrc}
                 title={videoTitle}
+                loading="lazy"
                 className="w-full h-full absolute inset-0 border-0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
@@ -232,15 +280,54 @@ const BlogDetail = () => {
           </div>
         );
       } else if (trimmed.startsWith('>')) {
-        // Blockquote
-        const quoteText = trimmed.replace(/^>\s*/, '');
+        // Group consecutive quote lines into one blockquote; lines inside it can
+        // form a bullet list (e.g. a Sources & References block).
+        const quoteLines: string[] = [];
+        while (idx < lines.length && lines[idx].trim().startsWith('>')) {
+          quoteLines.push(lines[idx].trim().replace(/^>\s?/, ''));
+          idx++;
+        }
+        idx--; // the for-loop increment moves past the last quote line
+
+        const quoteChildren: React.ReactNode[] = [];
+        let quoteList: string[] = [];
+        const flushQuoteList = () => {
+          if (quoteList.length === 0) return;
+          quoteChildren.push(
+            <ul
+              key={`qlist-${quoteChildren.length}`}
+              className="list-disc list-inside space-y-1 mt-1"
+            >
+              {quoteList.map((item, i) => (
+                <li key={i}>{renderFormattedText(item)}</li>
+              ))}
+            </ul>
+          );
+          quoteList = [];
+        };
+        quoteLines.forEach((quoteLine, i) => {
+          const text = quoteLine.trim();
+          if (!text) return;
+          if (text.startsWith('- ') || text.startsWith('* ')) {
+            quoteList.push(text.slice(2).trim());
+          } else {
+            flushQuoteList();
+            quoteChildren.push(
+              <p key={`qp-${i}`} className="mb-1 last:mb-0">
+                {renderFormattedText(text)}
+              </p>
+            );
+          }
+        });
+        flushQuoteList();
+
         elements.push(
           <blockquote
             key={idx}
             className="my-6 border-l-4 border-foreground bg-card/60 p-4 sm:p-5 pl-5 sm:pl-6 font-medium text-foreground/90 italic rounded-none text-sm sm:text-base"
             style={{ boxShadow: '4px 4px 0px 0px currentColor' }}
           >
-            {renderFormattedText(quoteText)}
+            {quoteChildren}
           </blockquote>
         );
       } else if (trimmed.startsWith('# ')) {
@@ -261,24 +348,6 @@ const BlogDetail = () => {
             {renderFormattedText(trimmed.replace('### ', ''))}
           </h3>
         );
-      } else if (trimmed.startsWith('* ') || trimmed.startsWith('- ')) {
-        const itemText = trimmed.slice(2).trim();
-        listItems.push(itemText);
-        if (idx === lines.length - 1 || (!lines[idx + 1].trim().startsWith('* ') && !lines[idx + 1].trim().startsWith('- '))) {
-          elements.push(
-            <ul
-              key={`list-${idx}`}
-              className="list-disc list-inside mb-6 space-y-2 bg-card border-l-4 border-foreground p-4 sm:p-6 rounded-none text-sm sm:text-base"
-            >
-              {listItems.map((item, i) => (
-                <li key={i} className="text-foreground/80 font-medium break-words">
-                  {renderFormattedText(item)}
-                </li>
-              ))}
-            </ul>
-          );
-          listItems = [];
-        }
       } else if (trimmed.startsWith('---')) {
         elements.push(
           <div key={idx} className="my-8 sm:my-10 border-t-2 sm:border-t-4 border-foreground" />
@@ -290,13 +359,14 @@ const BlogDetail = () => {
           </p>
         );
       }
-    });
+    }
 
+    flushList();
     return elements;
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div id="main-content" className="min-h-screen bg-background">
       <CustomCursor />
       
       {/* Hero Section */}
@@ -350,7 +420,7 @@ const BlogDetail = () => {
 
       {/* Content Section */}
       <article className="max-w-4xl mx-auto px-4 md:px-6 py-8 sm:py-12 md:py-20">
-        <div className="prose prose-lg max-w-none">
+        <div className="max-w-none">
           {renderContent(blog.content)}
         </div>
 
