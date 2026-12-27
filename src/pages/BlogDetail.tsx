@@ -3,7 +3,6 @@ import { ArrowLeft, Calendar } from 'lucide-react';
 import { useEffect } from 'react';
 import blogsData from '@/data/blog.json';
 import { playClick } from '@/hooks/useSoundEffects';
-import CustomCursor from '@/components/CustomCursor';
 import { SITE_URL } from '@/data/constants';
 
 interface BlogPost {
@@ -76,7 +75,6 @@ const BlogDetail = () => {
   if (!blog) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <CustomCursor />
         <div className="text-center">
           <h1 className="text-4xl font-black mb-4">404 - Blog Not Found</h1>
           <p className="text-lg mb-6">Sorry, we couldn't find the blog you're looking for.</p>
@@ -367,8 +365,6 @@ const BlogDetail = () => {
 
   return (
     <div id="main-content" className="min-h-screen bg-background">
-      <CustomCursor />
-      
       {/* Hero Section */}
       <div className="border-b-4 border-foreground bg-background">
         <div className="max-w-4xl mx-auto px-4 md:px-6 py-12 sm:py-16 md:py-24">

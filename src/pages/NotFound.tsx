@@ -2,7 +2,6 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { ArrowRight, Terminal as TerminalIcon } from 'lucide-react';
 import { playClick } from '@/hooks/useSoundEffects';
-import CustomCursor from '@/components/CustomCursor';
 import Terminal from '@/components/Terminal';
 
 const NotFound = () => {
@@ -28,7 +27,6 @@ const NotFound = () => {
 
   return (
     <main id="main-content" className="min-h-screen bg-background flex items-center justify-center overflow-hidden relative">
-      <CustomCursor />
       {/* Mounted here too so Ctrl+K / the Terminal button work on 404 pages */}
       <Terminal />
 

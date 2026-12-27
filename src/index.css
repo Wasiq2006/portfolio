@@ -93,19 +93,6 @@
     scroll-margin-top: 4.5rem;
   }
 
-  /* Set by CustomCursor only when the custom cursor is actually rendered
-     (fine pointer, >= 768px, motion allowed), so the native cursor is never
-     hidden without a replacement. */
-  html.has-custom-cursor,
-  html.has-custom-cursor body,
-  html.has-custom-cursor a,
-  html.has-custom-cursor button,
-  html.has-custom-cursor [role='button'],
-  html.has-custom-cursor input,
-  html.has-custom-cursor textarea,
-  html.has-custom-cursor select {
-    cursor: none !important;
-  }
 }
 
 @layer utilities {
@@ -191,89 +178,6 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
-  /* Glitch Effect */
-  .glitch-text {
-    position: relative;
-    display: inline-block;
-  }
-
-  .glitch-text:hover::before,
-  .glitch-text:hover::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-  }
-
-  .glitch-text:hover::before {
-    left: 2px;
-    text-shadow: -2px 0 #ff00c1;
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim 5s infinite linear alternate-reverse;
-  }
-
-  .glitch-text:hover::after {
-    left: -2px;
-    text-shadow:
-      -2px 0 #00fff9,
-      2px 2px #ff00c1;
-    animation: glitch-anim2 1s infinite linear alternate-reverse;
-  }
-
-  @keyframes glitch-anim {
-    0% {
-      clip: rect(31px, 9999px, 94px, 0);
-    }
-    20% {
-      clip: rect(62px, 9999px, 42px, 0);
-    }
-    40% {
-      clip: rect(16px, 9999px, 78px, 0);
-    }
-    60% {
-      clip: rect(72px, 9999px, 13px, 0);
-    }
-    80% {
-      clip: rect(52px, 9999px, 49px, 0);
-    }
-    100% {
-      clip: rect(22px, 9999px, 62px, 0);
-    }
-  }
-
-  @keyframes glitch-anim2 {
-    0% {
-      clip: rect(65px, 9999px, 100px, 0);
-    }
-    20% {
-      clip: rect(30px, 9999px, 45px, 0);
-    }
-    40% {
-      clip: rect(85px, 9999px, 15px, 0);
-    }
-    60% {
-      clip: rect(10px, 9999px, 50px, 0);
-    }
-    80% {
-      clip: rect(40px, 9999px, 90px, 0);
-    }
-    100% {
-      clip: rect(15px, 9999px, 35px, 0);
-    }
-  }
-
-  @keyframes marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
   @keyframes spin {
     from {
       transform: rotate(0deg);
@@ -291,14 +195,6 @@ html.theme-switching *::after {
 
   .easter-egg-gold svg {
     animation: spin 2s linear infinite;
-  }
-
-  .animate-marquee {
-    animation: marquee 60s linear infinite;
-  }
-
-  .animate-marquee-reverse {
-    animation: marquee 60s linear infinite reverse;
   }
 
   .scrollbar-hide::-webkit-scrollbar {
