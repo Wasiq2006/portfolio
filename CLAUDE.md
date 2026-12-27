@@ -6,13 +6,13 @@ Context and conventions for AI assistants working on this codebase.
 
 Personal portfolio for Wasiq Mansoor (Cyber Security & Artificial Intelligence), live at **https://www.wasiq.tech**. It is a static, client-side React SPA with a neo-brutalist look: matrix-rain hero, an interactive terminal (Ctrl+K), a GitHub contribution graph, a projects index (desktop) / swipeable card deck (phone), a markdown blog, sound effects and a two-theme toggle.
 
-There is **no backend**. It deploys to Vercel as static files (`vercel.json`).
+There is **no backend**. It deploys to Vercel as static files (`vercel.json`, with a catch-all rewrite to `/index.html` so client-side routes fall through to React Router instead of Vercel's 404).
 
 ## Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | React 18 + TypeScript (`strict` off) |
+| Framework | React 18 + TypeScript (`strict` on) |
 | Bundler | Vite 5 with SWC plugin |
 | Styling | Tailwind CSS 3 + CSS variables, `tailwindcss-animate` |
 | Animation | framer-motion, GSAP, Lenis (smooth scroll) |
@@ -61,7 +61,7 @@ npm run type-check   # tsc --noEmit
 - Use the `@/` alias for imports from `src/`.
 - Profile data, links and the site URL live in `src/data/constants.ts`. Don't hardcode them in components.
 - **Canonical origin is `https://www.wasiq.tech`** (with `www`). It is defined as `SITE_URL` in both `src/data/constants.ts` and `scripts/generate-blog-static-pages.js`; keep them in sync.
-- Theme: two themes, `light` and `midnight-indigo`, applied as a class on `<html>`. Read and toggle them via `useTheme()`; never create a second source of theme state.
+- Theme: two themes, `light` and `midnight-indigo`, applied as a class on `<html>`. Read and toggle them via `useTheme()`; never create a second source of theme state. A small inline script in `index.html` applies the saved theme before first paint to avoid a flash; keep its storage key and colors in sync with `ThemeProvider.tsx`.
 - Wrap new portfolio sections in `<SectionBlock id=... title=...>` and add them to `src/pages/Index.tsx` plus a nav link in `Navbar.tsx`.
 - Before adding a dependency, check it's actually needed; unused shadcn/Radix starter packages were removed on purpose.
 
@@ -78,7 +78,9 @@ npm run type-check   # tsc --noEmit
 - `Terminal.tsx` registers a global Ctrl/Cmd+K listener; commands are `case` branches in its command handler.
 - The contact form opens the visitor's mail client (`mailto:`), with no network request.
 - `GithubGraph.tsx` shows the `Wasiq2006` GitHub calendar.
-- `SmoothScroll.tsx` runs Lenis and starts after the `loading-animation-complete` event from `LoadingPage`.
+- `SmoothScroll.tsx` runs Lenis and starts after the `loading-animation-complete` event from `LoadingPage`. It also intercepts in-page `#hash` links so they scroll through Lenis. Use `scrollToTarget()` from `src/lib/scroll.ts` for programmatic scrolling instead of `window.scrollTo`.
+- `CustomCursor.tsx` only replaces the native cursor when it can render (fine pointer, >= 768px, motion allowed) by adding `has-custom-cursor` to `<html>`; CSS hides the native cursor only under that class.
+- `Terminal.tsx` is a modal dialog: it traps Tab, restores focus on close, and is mounted on both `Index` and `NotFound`.
 - **ω mark:** a 9×7 dot-matrix omega defined in `src/data/omega.json`, rendered by `OmegaMark.tsx`; used only by the loading screen.
 - **Icons:** `public/favicon.svg` (tab icon: plain ω, white on black) and `public/apple-touch-icon.svg` (180px home-screen icon: ω on a faint LED grid) are the sources. After editing either, run `npm run icons` to rebuild `favicon.ico` and `apple-touch-icon.png`.
 - **Loader** (`LoadingAnimation.tsx`): ω lights up on a faint grid, pulses, then wipes up once fonts + `load` are done (capped at 3 s). Any click/key/scroll/touch skips it. It is a custom dot bitmap on purpose: Nothing's NDot font is brand-restricted, and Google's Doto has no ω glyph.

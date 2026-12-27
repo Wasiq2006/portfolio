@@ -1,81 +1,89 @@
-# 🚀 Wasiq Mansoor's Portfolio
+# Wasiq Mansoor — Portfolio
 
 **Cyber Security & Artificial Intelligence**
 
-[**Live Demo**](https://wasiq.tech/)
+[**Live Site**](https://www.wasiq.tech/)
+
+A neo-brutalist, static React portfolio: matrix-rain hero, interactive terminal
+(Ctrl/Cmd+K), projects index / swipeable phone deck, markdown blog, GitHub
+contribution graph, sound effects and two themes.
 
 ---
 
-## 🚀 Quick Start
-
-### **Clone the Repository**
+## Quick Start
 
 ```bash
-# Clone the project
-git clone https://github.com/Wasiq2006/portfolio-next.git
-
-# Navigate to the directory
-cd portfolio-next
-
-# Install dependencies
+git clone https://github.com/Wasiq2006/portfolio.git
+cd portfolio
 npm install
-```
-
-### **Run Locally**
-
-```bash
-# Start development server
 npm run dev
 ```
 
-The portfolio will be available at **http://localhost:**
+The dev server runs at **http://localhost:8080**.
 
-### **Build for Production**
+### Scripts
 
-```bash
-npm run build
-```
-
----
-
-## ✨ Features
-
-- Neo-brutalist design
-- Interactive terminal (Ctrl+K)
-- Matrix rain animation
-- GitHub contribution graph
-- Blog system
-- Fully responsive
-- Email contact form
-- Easter egg (Konami Code)
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the Vite dev server |
+| `npm run build` | Build to `dist/`, then generate static blog pages + `sitemap.xml` |
+| `npm run preview` | Serve the production build locally |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Run tests in watch mode |
+| `npm run lint` | ESLint |
+| `npm run type-check` | `tsc --noEmit` |
+| `npm run icons` | Rebuild favicon files from the SVG sources in `public/` |
 
 ---
 
-## 🛠️ Tech Stack
+## Features
+
+- Neo-brutalist design with light and midnight-indigo themes (circular View Transition reveal)
+- Matrix-rain hero with 3D tilt, typewriter roles and reduced-motion fallbacks
+- Projects: desktop accordion index, phone swipe deck with keyboard support
+- Blog with a small built-in markdown renderer and per-post static HTML for link previews
+- Interactive terminal (Ctrl/Cmd+K) with commands, history, themes and a number game
+- GitHub contribution graph, experience, education, skills and contact sections
+- Synthesized Web Audio sound effects with a mute toggle
+- Konami-code easter egg
+- SPA fallback on Vercel so unknown routes render the styled 404 page
+
+---
+
+## Tech Stack
 
 - **React 18** + TypeScript
-- **Vite** for fast builds
-- **Tailwind CSS** for styling
-- **shadcn/ui** for components
-- **React Router** for navigation
-- **React Query** for state management
+- **Vite 5** (SWC plugin)
+- **Tailwind CSS 3** with CSS variables
+- **framer-motion**, **GSAP**, **Lenis** (smooth scrolling)
+- **React Router 6**
+- **lucide-react** icons
+- **@vercel/analytics**
+- **Vitest** + Testing Library + jsdom
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
+public/                  # Served as-is: favicon, resume.pdf, robots.txt, images/
+scripts/
+  generate-blog-static-pages.js   # Post-build blog HTML + sitemap.xml
+  optimize-og-images.js           # Create <image>_og.jpg link-preview images
+  generate-favicon.js             # Rebuild favicon.ico / apple-touch-icon.png
 src/
-├── components/       # React components
-├── pages/           # Page components
-├── data/            # Static data and blog content
-├── hooks/           # Custom React hooks
-├── lib/             # Utilities
-└── test/            # Tests
+  components/            # Sections and effects (Terminal, Hero, CustomCursor, ...)
+  pages/                 # Index, BlogDetail, NotFound
+  data/                  # constants.ts, projects.ts, blog.json, omega.json
+  hooks/                 # useTheme, useSoundEffects, use-mobile
+  lib/                   # initialScroll, scroll, utils
+  test/                  # Vitest tests + setup
 ```
+
+See [`CLAUDE.md`](CLAUDE.md) for architecture notes and conventions.
 
 ---
 
-## 📝 License
+## License
 
-This project is open source. Feel free to use it as inspiration for your own portfolio!
+This project is open source. Feel free to use it as inspiration for your own portfolio.
