@@ -7,11 +7,9 @@ import MenuButton from './MenuButton';
 
 const links = [
   { label: 'About', href: '#about' },
-  { label: 'Education', href: '#education' },
-  { label: 'Experience', href: '#experience' },
-  { label: 'Work', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Blog', href: '#blog' },
+  { label: 'Projects', href: '#projects' },
+  { label: 'Background', href: '#background' },
+  { label: 'Writing', href: '#blog' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -50,29 +48,37 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-[60] py-1 lg:py-3 bg-background/80 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-between lg:justify-center relative">
-          {/* Desktop Navbar (Hidden on Mobile) */}
-          <div className="hidden lg:flex items-center justify-center gap-0">
-            {links.map((link, i) => (
-              <span key={link.href} className="flex items-center">
-                <a
-                  href={link.href}
-                  className="nav-link px-4 py-1 active:opacity-50 transition-opacity"
-                  onClick={playClick}
-                  onMouseEnter={playHover}
-                >
-                  {link.label}
-                </a>
-                {i < links.length - 1 && <span className="text-foreground/20 text-xs">|</span>}
-              </span>
+      <nav className="fixed top-0 left-0 right-0 z-[60] bg-background/80 backdrop-blur-sm border-b border-foreground/10">
+        <div className="max-w-6xl mx-auto px-6 h-14 lg:h-16 flex items-center justify-between">
+          {/* Wordmark */}
+          <a
+            href="#about"
+            onClick={playClick}
+            onMouseEnter={playHover}
+            className="hidden lg:inline-flex items-baseline font-black tracking-tight text-lg"
+            aria-label="Wasiq Mansoor — back to top"
+          >
+            Wasiq<span className="text-foreground/40">.</span>
+          </a>
+
+          {/* Desktop Navbar */}
+          <div className="hidden lg:flex items-center gap-7 xl:gap-9">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="nav-link py-1 active:opacity-50 transition-opacity"
+                onClick={playClick}
+                onMouseEnter={playHover}
+              >
+                {link.label}
+              </a>
             ))}
           </div>
 
-          {/* Desktop Toggles (Absolute Right) */}
-          <div className="hidden lg:flex items-center gap-4 absolute right-6">
+          {/* Desktop Toggles */}
+          <div className="hidden lg:flex items-center gap-3">
             <ThemeToggle />
-            <span className="text-foreground/20 text-xs">|</span>
             <SoundToggle />
           </div>
 
