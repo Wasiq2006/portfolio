@@ -8,7 +8,7 @@ interface LoadingAnimationProps {
 }
 
 /** Never hold the page longer than this waiting for fonts/images (ms). */
-const MAX_WAIT_MS = 3000;
+const MAX_WAIT_MS = 1000;
 
 /** Resolves when web fonts and the window `load` event are done (capped). */
 const pageReady = (): Promise<void> => {
@@ -23,7 +23,7 @@ const pageReady = (): Promise<void> => {
 
 /**
  * Loading screen: a dot-matrix ω (omega) lights up on a faint LED grid, pulses
- * once, then the screen wipes up as soon as the page is ready (~1.5-2 s total).
+ * once, then the screen wipes up as soon as the page is ready (~1 s total).
  * Any click, key, scroll or touch skips straight to the exit.
  */
 export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
@@ -62,7 +62,7 @@ export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       let cancelled = false;
       ready.then(() => {
-        if (!cancelled) gsap.to(container, { opacity: 0, duration: 0.25, onComplete: finish });
+        if (!cancelled) gsap.to(container, { opacity: 0, duration: 0.2, onComplete: finish });
       });
       return () => {
         cancelled = true;
@@ -78,7 +78,7 @@ export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
       gsap.set(lit, { opacity: 1, scale: 1 });
       gsap.to(container, {
         yPercent: -100,
-        duration: 0.7,
+        duration: 0.38,
         ease: 'power4.inOut',
         onComplete: finish,
       });
@@ -89,9 +89,9 @@ export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
     gsap.set(lit, { opacity: 0, scale: 0.4 });
     const intro = gsap
       .timeline({ onComplete: () => void ready.then(exit) })
-      .to(unlit, { opacity: 0.12, duration: 0.3, ease: 'power1.out' })
-      .to(lit, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', stagger: { amount: 0.55, from: 'random' } }, '-=0.15')
-      .to(mark, { scale: 1.06, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, '+=0.05');
+      .to(unlit, { opacity: 0.12, duration: 0.12, ease: 'power1.out' })
+      .to(lit, { opacity: 1, scale: 1, duration: 0.18, ease: 'back.out(2)', stagger: { amount: 0.2, from: 'random' } }, '-=0.08')
+      .to(mark, { scale: 1.03, duration: 0.08, ease: 'power2.out', yoyo: true, repeat: 1 }, '+=0.02');
 
     // Let impatient visitors skip.
     const skip = () => exit();
