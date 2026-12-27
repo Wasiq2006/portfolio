@@ -45,8 +45,8 @@ export const PROJECTS: Project[] = [
     id: 'wrat',
     title: 'WRAT',
     description:
-      'A Python-based Remote Administration Tool that uses Discord WebSockets for Command and Control (C2), enabling remote monitoring, diagnostics, screen/webcam surveillance, and interactive PowerShell control.',
-    tags: ['Python', 'Remote Administration Tool', 'Discord WebSockets', 'Cybersecurity', 'C2'],
+      'A remote administration tool built for my own lab to study Windows diagnostics and command-and-control detection. Uses Discord WebSockets for transport, with PowerShell control and screen capture kept to controlled testing.',
+    tags: ['Python', 'PowerShell', 'Discord WebSockets', 'C2 Research', 'Windows'],
     links: { source: 'https://github.com/Wasiq2006/WRAT' },
   },
   {
