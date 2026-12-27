@@ -41,7 +41,7 @@ The dev server runs at **http://localhost:8080**.
 - Neo-brutalist design with light and midnight-indigo themes (circular View Transition reveal)
 - Matrix-rain hero with a clear positioning line and reduced-motion fallbacks
 - Projects: desktop hover accordion, phone swipe deck with keyboard support
-- Background section combining experience and education
+- Separate Experience and Education sections
 - Writing with a small built-in markdown renderer and per-post static HTML for link previews
 - Interactive terminal (Ctrl/Cmd+K) with commands, history, themes and a number game
 - GitHub contribution graph, tech stack and contact sections

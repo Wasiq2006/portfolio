@@ -35,7 +35,7 @@ src/
     constants.ts        # PROFILE, SOCIAL_LINKS, SITE_URL — single source of profile data
     blog.json           # Blog posts (markdown in `content`)
   pages/                # Index (all sections), BlogDetail (/blog/:id), NotFound
-  components/           # One file per section + effects (Terminal, Hero, Background, EasterEgg, ...)
+  components/           # One file per section + effects (Terminal, Hero, Experience, EasterEgg, ...)
     ThemeProvider.tsx   # Owns theme + transition state
     ui/badge.tsx        # Only remaining shadcn primitive
   hooks/
