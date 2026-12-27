@@ -114,12 +114,12 @@ const stack: StackCategory[] = [
 const SkillsSection = () => {
   return (
     <SectionBlock id="skills" title="Tech Stack">
-      <div className="flex flex-col gap-16">
+      <div className="flex flex-col gap-10">
         <div>
           {stack.map((category) => (
             <div
               key={category.label}
-              className="grid grid-cols-1 sm:grid-cols-[11rem_minmax(0,1fr)] gap-4 sm:gap-8 py-5 sm:py-7"
+              className="grid grid-cols-1 sm:grid-cols-[11rem_minmax(0,1fr)] gap-4 sm:gap-8 py-4 sm:py-5"
             >
               <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-foreground/70 sm:pt-3.5">
                 {category.label}
@@ -127,7 +127,7 @@ const SkillsSection = () => {
 
               <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3">
                 {category.items.map(({ name, icon: Icon }) => (
-                  <li key={name} className="group relative">
+                  <li key={name} className="group relative flex flex-col items-center">
                     <span
                       aria-hidden="true"
                       className="flex h-12 w-12 items-center justify-center border-2 border-foreground/15 bg-card text-foreground/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background rounded-none"
@@ -135,6 +135,9 @@ const SkillsSection = () => {
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="sr-only">{name}</span>
+                    <span aria-hidden="true" className="tech-label mt-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-foreground/60">
+                      {name}
+                    </span>
                     <span
                       aria-hidden="true"
                       className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap border-2 border-foreground bg-background px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 rounded-none"
@@ -150,7 +153,7 @@ const SkillsSection = () => {
         </div>
 
         {/* Activity Section */}
-        <div className="w-full pt-12 border-t-4 border-foreground border-dashed">
+        <div className="w-full pt-8 border-t-2 border-foreground border-dashed">
           <GithubGraph />
         </div>
       </div>

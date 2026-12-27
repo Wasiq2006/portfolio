@@ -115,7 +115,17 @@
 
   .section-title {
     @apply font-black tracking-tighter leading-none text-foreground;
-    font-size: clamp(2.25rem, 7vw, 5.5rem);
+    font-size: clamp(2rem, 5.5vw, 4rem);
+  }
+
+  .tech-label {
+    display: none;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .tech-label {
+      display: block;
+    }
   }
 
   .body-text {

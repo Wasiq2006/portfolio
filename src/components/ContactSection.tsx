@@ -125,7 +125,7 @@ const ContactSection = () => {
   };
 
   return (
-    <SectionBlock id="contact" title="Get in touch">
+    <SectionBlock id="contact" title="Contact">
       <div className="grid md:grid-cols-2 gap-8 md:gap-20">
         {/* Left Column: Contact Info */}
         <div className="space-y-8 md:space-y-10">
