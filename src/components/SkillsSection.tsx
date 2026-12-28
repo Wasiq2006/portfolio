@@ -40,7 +40,7 @@ interface StackItem {
 const IdaProIcon = ({ className }: { className?: string }) => (
   <span
     aria-hidden="true"
-    className={`${className ?? ''} flex items-center justify-center font-mono text-[10px] font-bold leading-none tracking-tight`}
+    className={`${className ?? ''} flex items-center justify-center font-mono text-[8px] sm:text-[10px] font-bold leading-none tracking-tight`}
   >
     IDA
   </span>
@@ -124,17 +124,17 @@ const SkillsSection = () => {
                 {category.label}
               </h3>
 
-              <ul className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <ul className="flex flex-wrap items-center gap-2 sm:gap-3">
                 {category.items.map(({ name, icon: Icon }) => (
                   <li key={name} className="group relative flex flex-col items-center">
                     <span
                       aria-hidden="true"
-                      className="flex h-12 w-12 items-center justify-center border-2 border-foreground/15 bg-card text-foreground/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background rounded-none"
+                      className="flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center border-2 border-foreground/15 bg-card text-foreground/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background rounded-none"
                     >
-                      <Icon className="h-5 w-5" />
+                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                     </span>
                     <span className="sr-only">{name}</span>
-                    <span aria-hidden="true" className="tech-label mt-1.5 font-mono text-[9px] font-bold uppercase tracking-wider text-foreground/60">
+                    <span aria-hidden="true" className="tech-label mt-1 sm:mt-1.5 font-mono text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-foreground/60">
                       {name}
                     </span>
                     <span
