@@ -73,7 +73,7 @@ scripts/
   optimize-og-images.js           # Create <image>_og.jpg link-preview images
   generate-favicon.js             # Rebuild favicon.ico / apple-touch-icon.png
 src/
-  components/            # Sections and effects (Terminal, Hero, Background, ...)
+  components/            # Sections and effects (Terminal, Hero, Experience, ...)
   pages/                 # Index, BlogDetail, NotFound
   data/                  # constants.ts, projects.ts, blog.json, omega.json
   hooks/                 # useTheme, useSoundEffects, use-mobile

@@ -79,9 +79,10 @@ npm run type-check   # tsc --noEmit
 - `ContactSection.tsx` posts JSON to FormSubmit.co's AJAX endpoint for `PROFILE.email`. The first live submission triggers an activation email to the owner; if sending fails, the form shows a `mailto:` fallback.
 - `GithubGraph.tsx` shows the `Wasiq2006` GitHub calendar.
 - `SmoothScroll.tsx` runs Lenis and starts after the `loading-animation-complete` event from `LoadingPage`. It also intercepts in-page `#hash` links so they scroll through Lenis. Use `scrollToTarget()` from `src/lib/scroll.ts` for programmatic scrolling instead of `window.scrollTo`.
-- The resume button is intentionally disabled and `public/resume.pdf` is removed until a new resume is ready.
+- The resume button stays clickable and displays "Resume not available"; `public/resume.pdf` is removed until a new resume is ready.
+- `Navbar.tsx` shows the dot-matrix `NavMark.tsx` next to the links; its dots animate on hover/focus through `.nav-logo` rules in `src/index.css`.
 - `Terminal.tsx` is a modal dialog: it traps Tab, restores focus on close, and is mounted on both `Index` and `NotFound`.
-- **ω mark:** a 9×7 dot-matrix omega defined in `src/data/omega.json`, rendered by `OmegaMark.tsx`; used only by the loading screen.
+- **ω mark:** a 9×7 dot-matrix omega defined in `src/data/omega.json`, rendered by `OmegaMark.tsx` in the loading screen and `NavMark.tsx` in the navbar (plus the mobile `MenuGlyph`).
 - **Icons:** `public/favicon.svg` (tab icon: plain ω, white on black) and `public/apple-touch-icon.svg` (180px home-screen icon: ω on a faint LED grid) are the sources. After editing either, run `npm run icons` to rebuild `favicon.ico` and `apple-touch-icon.png`.
 - **Loader** (`LoadingAnimation.tsx`): ω lights up on a faint grid, pulses, then wipes up once fonts + `load` are done (capped at 1 s), animated with the Web Animations API (no GSAP). Any click/key/scroll/touch skips it. It is a custom dot bitmap on purpose: Nothing's NDot font is brand-restricted, and Google's Doto has no ω glyph.
 
