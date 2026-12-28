@@ -54,8 +54,8 @@ const Finale = () => {
 
       {/* Bottom Bar */}
       <div className="w-full bg-background pt-10 pb-24 md:pb-10 px-6 mt-auto border-t border-foreground/10">
-        <div className="max-w-6xl mx-auto flex justify-center items-center opacity-70">
-          <p className="text-[10px] md:text-[11px] font-mono text-foreground uppercase tracking-[0.1em] md:tracking-[0.2em] text-center">
+        <div className="max-w-6xl mx-auto flex justify-center items-center">
+          <p className="text-[10px] md:text-[11px] font-mono text-foreground/75 uppercase tracking-[0.1em] md:tracking-[0.2em] text-center">
             © {currentYear} {PROFILE.name}
           </p>
         </div>

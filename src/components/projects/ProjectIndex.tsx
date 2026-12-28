@@ -167,17 +167,17 @@ const ProjectIndex = ({ projects, onProjectHover }: ProjectIndexProps) => {
                   }}
                   className="group w-full grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,16rem)_7rem_2rem] lg:grid-cols-[4rem_minmax(0,1fr)_minmax(0,20rem)_8rem_2rem] items-center gap-4 py-6 text-left transition-colors duration-200 hover:bg-foreground hover:text-background focus-visible:bg-foreground focus-visible:text-background focus-visible:outline-none px-2 -mx-2"
                 >
-                  <span className="font-mono text-sm text-current opacity-50">{number}</span>
+                  <span className="font-mono text-sm text-current opacity-65">{number}</span>
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-2 min-w-0">
                     <span className="text-3xl lg:text-5xl font-black tracking-tighter leading-[0.95] break-words transition-transform duration-300 group-hover:translate-x-2">
                       {project.title}
                     </span>
                     {project.featured && <LatestWorkLabel className="shrink-0 group-hover:bg-background group-hover:text-foreground" />}
                   </span>
-                  <span className="font-mono text-xs uppercase tracking-wider opacity-60 truncate">
+                  <span className="font-mono text-xs uppercase tracking-wider opacity-70 truncate">
                     {project.tags.slice(0, 3).join(' · ')}
                   </span>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-80">
+                  <span className="font-mono text-[11px] font-bold uppercase tracking-widest opacity-90">
                     {projectStatus(project)}
                   </span>
                   <ArrowUpRight

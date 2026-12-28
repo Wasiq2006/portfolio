@@ -51,10 +51,10 @@
     --background: 0 0% 4.3%;
     --foreground: 0 0% 96%;
 
-    --card: 0 0% 9%;
+    --card: 0 0% 10%;
     --card-foreground: 0 0% 96%;
 
-    --popover: 0 0% 9%;
+    --popover: 0 0% 10%;
     --popover-foreground: 0 0% 96%;
 
     --primary: 0 0% 96%;
@@ -64,7 +64,7 @@
     --secondary-foreground: 0 0% 96%;
 
     --muted: 0 0% 11.4%;
-    --muted-foreground: 0 0% 60%;
+    --muted-foreground: 0 0% 68%;
 
     --accent: 0 0% 48%;
     --accent-foreground: 0 0% 4.3%;

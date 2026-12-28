@@ -197,7 +197,7 @@ const HeroSection = () => {
         <div className="flex justify-center mt-8">
           <span
             onMouseEnter={playHover}
-            className="px-3 py-1 font-mono text-xs border-2 border-foreground/40 bg-card/60 backdrop-blur-sm text-foreground/90 font-bold tracking-wider hover:bg-foreground hover:text-background transition-all duration-300 cursor-default rounded-none shadow-sm"
+            className="px-3 py-1 font-mono text-xs border-2 border-foreground/60 bg-card/60 backdrop-blur-sm text-foreground/90 font-bold tracking-wider hover:bg-foreground hover:text-background transition-all duration-300 cursor-default rounded-none shadow-sm"
           >
             ML Security Engineer
           </span>
@@ -232,7 +232,7 @@ const HeroSection = () => {
       </div>
 
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10" aria-hidden="true">
-        <ChevronDown className="w-5 h-5 text-foreground/60 animate-bounce motion-reduce:animate-none" />
+        <ChevronDown className="w-5 h-5 text-foreground/70 animate-bounce motion-reduce:animate-none" />
       </div>
     </section>
   );

@@ -37,7 +37,7 @@ const ExperienceSection = () => (
   <SectionBlock id="experience" title="Experience">
     <div className="space-y-12">
       {experiences.length === 0 ? (
-        <p className="body-text text-foreground/60">
+        <p className="body-text text-foreground/75">
           No professional experience yet. I'm actively working on hands-on projects and building my portfolio.
         </p>
       ) : (
@@ -50,7 +50,7 @@ const ExperienceSection = () => (
             <div className="md:hidden absolute top-1 -left-[5px] w-[9px] h-[9px] rounded-none bg-foreground"></div>
             <div className="md:text-right md:pr-8 md:border-r border-foreground/20 relative">
               <div className="hidden md:block absolute top-1 -right-[5px] w-[9px] h-[9px] rounded-none bg-foreground"></div>
-              <h4 className="font-mono text-xs tracking-widest text-foreground/60 uppercase mb-1">
+              <h4 className="font-mono text-xs tracking-widest text-foreground/75 uppercase mb-1">
                 {exp.period}
               </h4>
               <h3 className="font-bold text-base md:text-lg">

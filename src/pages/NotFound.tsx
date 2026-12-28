@@ -48,7 +48,7 @@ const NotFound = () => {
           <p className="text-sm md:text-base text-foreground/70 font-mono uppercase tracking-widest mb-6">
             Route: {location.pathname}
           </p>
-          <p className="text-foreground/60 text-base md:text-lg leading-relaxed max-w-xl mx-auto font-light">
+          <p className="text-foreground/75 text-base md:text-lg leading-relaxed max-w-xl mx-auto font-light">
             The page you're looking for doesn't exist or has been moved. 
             Choose your next command below.
           </p>

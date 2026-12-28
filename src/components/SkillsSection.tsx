@@ -120,7 +120,7 @@ const SkillsSection = () => {
               key={category.label}
               className="grid grid-cols-1 sm:grid-cols-[11rem_minmax(0,1fr)] gap-2.5 sm:gap-8 py-4 sm:py-5"
             >
-              <h3 className="font-sans text-sm font-medium normal-case tracking-normal text-foreground/70 sm:font-mono sm:text-xs sm:font-bold sm:uppercase sm:tracking-[0.2em] sm:pt-3.5">
+              <h3 className="font-sans text-sm font-medium normal-case tracking-normal text-foreground/80 sm:font-mono sm:text-xs sm:font-bold sm:uppercase sm:tracking-[0.2em] sm:pt-3.5">
                 {category.label}
               </h3>
 
@@ -129,7 +129,7 @@ const SkillsSection = () => {
                   <li key={name} className="group relative flex flex-col items-center">
                     <span
                       aria-hidden="true"
-                      className="flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-none border-0 bg-transparent text-foreground/55 transition-all duration-200 group-hover:-translate-y-0.5 sm:border-2 sm:border-foreground/15 sm:bg-card sm:text-foreground/45 sm:group-hover:border-foreground sm:group-hover:bg-foreground sm:group-hover:text-background"
+                      className="flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-none border-0 bg-transparent text-foreground/70 transition-all duration-200 group-hover:-translate-y-0.5 sm:border-2 sm:border-foreground/25 sm:bg-card sm:text-foreground/60 sm:group-hover:border-foreground sm:group-hover:bg-foreground sm:group-hover:text-background"
                     >
                       <Icon className="h-6 w-6 sm:h-5 sm:w-5" />
                     </span>
