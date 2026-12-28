@@ -7,7 +7,7 @@ import {
 import { ArrowUpRight } from 'lucide-react';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import { projectStatus, type Project } from '@/data/projects';
-import { LatestWorkLabel, ProjectLinkButtons, ProjectTags } from './ProjectParts';
+import { LatestWorkLabel, ProjectOverview } from './ProjectParts';
 
 /** Wait this long before a hover opens a panel, so sweeping across rows doesn't flicker. */
 const HOVER_OPEN_DELAY = 120;
@@ -202,9 +202,7 @@ const ProjectIndex = ({ projects, onProjectHover }: ProjectIndexProps) => {
                   <div className="grid grid-cols-[3rem_minmax(0,1fr)] lg:grid-cols-[4rem_minmax(0,1fr)] gap-4 pb-8 pt-1">
                     <span aria-hidden />
                     <div className="space-y-6 max-w-3xl">
-                      <p className="body-text">{project.description}</p>
-                      <ProjectTags tags={project.tags} />
-                      <ProjectLinkButtons project={project} />
+                      <ProjectOverview key={String(isOpen)} project={project} />
                     </div>
                   </div>
                 </div>

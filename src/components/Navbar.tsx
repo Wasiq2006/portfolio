@@ -87,7 +87,7 @@ const Navbar = () => {
           {/* Mobile Header (ω menu button left, toggles right) */}
           <div className="lg:hidden flex justify-between w-full items-center">
             <MenuButton open={open} onToggle={() => setOpen(!open)} controls="mobile-nav-menu" />
-            <div className="flex gap-2 scale-75 origin-right">
+            <div className="flex items-center gap-2 pr-14 [&>button]:min-h-11 [&>button]:min-w-11">
               <ThemeToggle />
               <SoundToggle />
             </div>
@@ -106,17 +106,18 @@ const Navbar = () => {
             id="mobile-nav-menu"
             role="navigation"
             aria-label="Site sections"
-            className="lg:hidden fixed inset-0 z-[55] bg-background flex flex-col items-center justify-center gap-7 overflow-hidden"
+            className="lg:hidden fixed inset-0 z-[55] bg-background flex flex-col items-center justify-start pt-20 pb-8 gap-4 overflow-y-auto sm:gap-6"
             initial={{ y: '-100%' }}
             animate={{ y: 0 }}
             exit={{ y: '-100%' }}
             transition={curtain}
           >
+            <a className="nav-link py-3" href="#main-content" onClick={() => setOpen(false)}>Home</a>
             {links.map((link, i) => (
               <motion.a
                 key={link.href}
                 href={link.href}
-                className="nav-link text-base tracking-[0.3em] active:scale-95 transition-transform"
+                className="nav-link py-2.5 text-base tracking-[0.3em] active:scale-95 transition-transform"
                 onClick={() => {
                   playClick();
                   setOpen(false);

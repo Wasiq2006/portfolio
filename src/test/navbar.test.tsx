@@ -49,7 +49,8 @@ describe('Navbar mobile menu (curtain)', () => {
     expect(panel).toHaveClass('fixed', 'inset-0');
     // Must not be inside <nav>: its backdrop-filter would confine a fixed child to the 52px bar.
     expect(panel.closest('nav')).toBeNull();
-    expect(panel.querySelectorAll('a')).toHaveLength(6);
+    expect(panel.querySelectorAll('a')).toHaveLength(7);
+    expect(panel.querySelector('a[href="#main-content"]')).toHaveTextContent('Home');
   });
 
   it('freezes the page behind it while open and releases it on close', async () => {

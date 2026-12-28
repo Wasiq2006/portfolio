@@ -27,7 +27,7 @@ const ProjectsSection = ({ onProjectHover }: ProjectsSectionProps) => {
       {/* Bleed to the screen edges, then clip sideways: a card thrown off-screen must not
           widen the page (that made the fixed navbar buttons shift on swipe right).
           `clip` (unlike `hidden`) keeps vertical overflow and sticky positioning intact. */}
-      <div className="md:hidden -mx-6 px-6 overflow-x-clip">
+      <div className="md:hidden -mx-5 px-5 sm:-mx-6 sm:px-6 overflow-x-clip">
         <ProjectDeck
           projects={PROJECTS}
           onProjectHover={isMobile ? onProjectHover : undefined}
@@ -35,7 +35,7 @@ const ProjectsSection = ({ onProjectHover }: ProjectsSectionProps) => {
       </div>
 
       {/* Centred on phones so the floating scroll-to-top button doesn't cover it. */}
-      <div className="mt-12 flex justify-center md:justify-start">
+      <div className="mt-7 md:mt-12 flex justify-center md:justify-start">
         <a
           href={getSocialLink('github')?.href ?? 'https://github.com/Wasiq2006'}
           target="_blank"

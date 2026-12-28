@@ -143,8 +143,8 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
       ? (yearSummaries.find((item) => item.year === visibleYear)?.total ?? 0)
       : 0;
   const statusText =
-    (selectedActivity ? formatActivityTooltip(selectedActivity) : null) ??
     highlightCaption ??
+    (selectedActivity ? formatActivityTooltip(selectedActivity) : null) ??
     (visibleYear != null
       ? `${visibleTotal} ${visibleTotal === 1 ? 'contribution' : 'contributions'} in ${visibleYear}`
       : '');

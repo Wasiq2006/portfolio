@@ -23,7 +23,7 @@ interface CommandOutput {
   content: React.ReactNode;
 }
 
-const Terminal = () => {
+const Terminal = ({ dockMobile = false }: { dockMobile?: boolean }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isMaximized, setIsMaximized] = useState(false);
   const [terminalTheme, setTerminalTheme] = useState('text-white/90');
@@ -547,14 +547,14 @@ const Terminal = () => {
 
   if (!isOpen) {
     return (
-      <div className="fixed bottom-6 right-6 z-50 group">
+      <div className={dockMobile ? "fixed top-1.5 right-6 z-[61] lg:top-auto lg:bottom-6 lg:z-50 group" : "fixed bottom-6 right-6 z-50 group"}>
         <div className="absolute bottom-full mb-2 left-1/2 -translate-x-1/2 px-2 py-1 bg-black text-white text-[10px] rounded-none opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap pointer-events-none">
           {isMobile ? 'Terminal' : 'Ctrl + K'}
         </div>
         <button
           onClick={openTerminal}
           type="button"
-          className="p-3 bg-card border border-foreground hover:bg-foreground hover:text-background transition-all duration-300 active:scale-95 rounded-none"
+          className="p-3 max-lg:p-2.5 max-lg:border-2 bg-card border border-foreground hover:bg-foreground hover:text-background transition-all duration-300 active:scale-95 rounded-none"
           style={{ boxShadow: '4px 4px 0px 0px currentColor' }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = 'none'; }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '4px 4px 0px 0px currentColor'; }}

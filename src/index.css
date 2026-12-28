@@ -231,20 +231,6 @@ html.theme-switching *::after {
     }
   }
 
-  /* Phone project deck: compact contribution preview for the active card. */
-  .project-preview-cell {
-    fill: hsl(var(--foreground) / 0.14);
-    transition: fill 180ms ease;
-  }
-
-  .project-preview-cell--match {
-    fill: #2da44e;
-  }
-
-  html.midnight-indigo .project-preview-cell--match {
-    fill: #39d353;
-  }
-
   /* GitHub graph: let the Activity wrapper own horizontal scrolling across years. */
   .github-graph {
     scrollbar-width: thin;
@@ -554,5 +540,15 @@ html.lenis body {
 @media (hover: none) and (pointer: coarse) {
   .react-activity-calendar__tooltip {
     display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visitor-cursor {
+    animation: visitor-blink 950ms steps(1) 5;
+  }
+
+  @keyframes visitor-blink {
+    50% { opacity: 0; }
   }
 }

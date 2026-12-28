@@ -44,7 +44,7 @@ describe('projects data', () => {
 });
 
 describe('ProjectIndex (desktop)', () => {
-  const headers = () => screen.getAllByRole('button');
+  const headers = () => screen.getAllByRole('button').filter((button) => button.getAttribute('aria-controls')?.startsWith('project-panel-'));
 
   it('starts with all projects collapsed and toggles one row at a time on click', () => {
     withRouter(<ProjectIndex projects={PROJECTS} />);
@@ -138,6 +138,24 @@ describe('ProjectIndex (desktop)', () => {
 describe('ProjectDeck (phone)', () => {
   const topTitle = () => screen.getByText(/^\d\d \/ \d\d · /).textContent;
 
+  it('keeps details optional and resets them when switching projects', async () => {
+    withRouter(<ProjectDeck projects={PROJECTS} />);
+    for (const project of PROJECTS) {
+      fireEvent.click(screen.getByRole('button', { name: 'Show ' + project.title }));
+      const toggle = screen.getByRole('button', { name: 'Read more about ' + project.title });
+      expect(screen.queryByText(project.problem)).toBeNull();
+      fireEvent.click(toggle);
+      await waitFor(() => expect(screen.getByText(project.problem)).toBeVisible());
+      expect(screen.getByText(project.approach)).toBeVisible();
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      fireEvent.click(toggle);
+      expect(screen.queryByText(project.approach)).toBeNull();
+      fireEvent.click(toggle);
+    }
+    fireEvent.click(screen.getByRole('button', { name: 'Show Dux Agent Usage' }));
+    expect(screen.queryByText(PROJECTS[0].problem)).toBeNull();
+  });
+
   it('has no arrow buttons, only dots', () => {
     withRouter(<ProjectDeck projects={PROJECTS} />);
     expect(screen.queryByRole('button', { name: /next project|previous project/i })).toBeNull();
@@ -198,22 +216,10 @@ describe('ProjectDeck (phone)', () => {
     expect(onProjectHover).toHaveBeenLastCalledWith('android-home-server');
   });
 
-  it('shows a compact activity preview that follows the active card', () => {
+  it('leaves the contribution graph to the Activity section', () => {
     withRouter(<ProjectDeck projects={PROJECTS} />);
-    const previewDates = () =>
-      [...document.querySelectorAll('[data-testid="project-activity-preview"] [data-match="true"]')].map(
-        (cell) => cell.getAttribute('data-date')
-      );
-
-    expect(previewDates()).toEqual(PROJECTS[0].contributionDates);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show Shehri AI' }));
-    expect(previewDates()).toEqual(PROJECTS[1].contributionDates);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Show Android Based Home Server' }));
-    expect(previewDates()).toEqual([]);
-
-    expect(screen.getByRole('link', { name: /full graph/i })).toHaveAttribute('href', '#activity');
+    expect(screen.queryByTestId('project-activity-preview')).toBeNull();
+    expect(screen.queryByRole('link', { name: /full graph/i })).toBeNull();
   });
 
   it('clears the highlight when the deck scrolls out of view and restores it on return', () => {

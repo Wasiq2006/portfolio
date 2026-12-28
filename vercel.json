@@ -8,7 +8,7 @@
   "framework": null,
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|favicon|apple-touch-icon|robots\\.txt|sitemap\\.xml|resume\\.pdf).*)",
+      "source": "/((?!api/|assets/|images/|favicon|apple-touch-icon|robots\\.txt|sitemap\\.xml|resume\\.pdf).*)",
       "destination": "/index.html"
     }
   ]

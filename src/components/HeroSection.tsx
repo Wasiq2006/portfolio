@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { playClick, playHover } from '@/hooks/useSoundEffects';
 import {
   Github,
@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { SOCIAL_LINKS } from '@/data/constants';
+import { getVisitorIp } from '@/lib/visitorIp';
 import XIcon from '@/components/icons/XIcon';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -19,6 +20,44 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   instagram: InstagramIcon,
   blog: BookOpen,
   email: Mail,
+};
+
+const VisitorGreeting = () => {
+  const [address, setAddress] = useState('');
+  const [count, setCount] = useState(0);
+  const greeting = `Hello, ${address}`;
+
+  useEffect(() => {
+    let active = true;
+    getVisitorIp().then((ip) => {
+      if (active) setAddress(ip ?? 'there');
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (count >= greeting.length) return;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (motion.matches) {
+      setCount(greeting.length);
+      return;
+    }
+    const delay = count === 6 ? 180 : count < 7 ? 75 : 48;
+    const timer = window.setTimeout(() => setCount(count + 1), delay);
+    return () => window.clearTimeout(timer);
+  }, [count, greeting.length]);
+
+  return (
+    <p className="mt-8 sm:mt-10 px-4 font-mono text-xs sm:text-sm font-bold text-foreground">
+      <span className="sr-only">{greeting}</span>
+      <span aria-hidden="true" className="inline-block max-w-full text-left whitespace-pre-wrap [overflow-wrap:anywhere]">
+        <span className="text-foreground/70">&gt; </span>
+        <span>{greeting.slice(0, count)}</span>
+        <span className="visitor-cursor">_</span>
+        <span className="invisible select-none">{greeting.slice(count)}</span>
+      </span>
+    </p>
+  );
 };
 
 const HeroSection = () => {
@@ -175,22 +214,22 @@ const HeroSection = () => {
   }, []);
 
   return (
-    <section className="min-h-screen flex flex-col justify-center items-center relative px-6 overflow-hidden pb-12 bg-background">
+    <section className="min-h-[100svh] md:min-h-screen flex flex-col justify-center items-center relative px-6 overflow-hidden pb-12 bg-background">
       {/* Matrix rain canvas background */}
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 z-0 pointer-events-none opacity-40"
+        className="absolute inset-0 z-0 pointer-events-none opacity-20 md:opacity-40"
         aria-hidden="true"
       />
 
       <div className="text-center relative z-10 pt-24 md:pt-20 max-w-4xl mx-auto">
         <h1
           aria-label="Wasiq Mansoor."
-          className="heading-brutal leading-[0.9] sm:leading-[0.85] tracking-tight px-2"
+          className="max-md:!text-[clamp(44px,14vw,72px)] heading-brutal leading-[0.9] sm:leading-[0.85] tracking-tight px-2"
           style={{ fontSize: 'clamp(36px, 11vw, 140px)' }}
         >
           <span className="block">Wasiq</span>
-          <span className="block text-foreground/20">Mansoor.</span>
+          <span className="block text-foreground/75 md:text-foreground/20">Mansoor.</span>
         </h1>
 
         {/* Tagline */}
@@ -204,7 +243,7 @@ const HeroSection = () => {
         </div>
 
         {/* Social links */}
-        <div className="flex gap-4 justify-center mt-10">
+        <div className="flex gap-3 md:gap-4 justify-center mt-7 md:mt-10">
           {SOCIAL_LINKS.map((link) => {
             const Icon = ICON_MAP[link.id];
             if (!Icon) return null;
@@ -225,15 +264,12 @@ const HeroSection = () => {
           })}
         </div>
 
-        {/* The portfolio doubles as the resume, so greet visitors instead of a download button. */}
-        <p className="mt-8 sm:mt-10 font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] sm:tracking-[0.18em] text-foreground/75">
-          <span className="font-bold text-foreground">Hi, I&apos;m Wasiq.</span> This portfolio is my resume.
-        </p>
+        <VisitorGreeting />
       </div>
 
-      <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10" aria-hidden="true">
+      <a href="#about" aria-label="Scroll to About" className="absolute bottom-1 left-1/2 -translate-x-1/2 z-10 p-3">
         <ChevronDown className="w-5 h-5 text-foreground/70 animate-bounce motion-reduce:animate-none" />
-      </div>
+      </a>
     </section>
   );
 };

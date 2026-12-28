@@ -77,8 +77,8 @@ const MenuButton = ({ open, onToggle, controls }: MenuButtonProps) => (
     aria-expanded={open}
     aria-controls={controls}
     aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
-    // 44×44 tap area; the negative margin keeps the visible box aligned with the page edge.
-    className="group w-11 h-11 -ml-[8.5px] flex items-center justify-center rounded-none"
+    // The label and mark share a single tap target.
+    className="group gap-3 h-11 flex items-center justify-center rounded-none"
   >
     <span
       // Inverted while open, as a clear "pressed" state. Hover inversion only on devices with a
@@ -93,6 +93,7 @@ const MenuButton = ({ open, onToggle, controls }: MenuButtonProps) => (
     >
       <MenuGlyph open={open} />
     </span>
+    <span className="font-mono font-bold text-xs tracking-widest">{open ? 'CLOSE' : 'MENU'}</span>
   </button>
 );
 

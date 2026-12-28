@@ -2,8 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
 import { playClick } from '@/hooks/useSoundEffects';
 import type { Project } from '@/data/projects';
-import { LatestWorkLabel, ProjectLinkButtons, ProjectTags } from './ProjectParts';
-import ProjectActivityPreview from './ProjectActivityPreview';
+import { LatestWorkLabel, ProjectOverview } from './ProjectParts';
 import { getSwipeDirection } from './swipe';
 
 type Direction = 'next' | 'prev';
@@ -168,18 +167,12 @@ const DeckCard = ({
         whileDrag={{ scale: 1.03 }}
         style={{ x, rotate, opacity: fade, transformOrigin: '50% 100%', touchAction: 'pan-y' }}
         className={`${
-          isTop ? '' : 'h-full overflow-hidden'
-        } relative border-4 border-foreground bg-card p-4 flex flex-col gap-3 rounded-none select-none ${isTop ? 'cursor-grab active:cursor-grabbing' : ''}`}
+          isTop ? '' : 'h-full overflow-hidden after:absolute after:inset-x-0 after:bottom-0 after:h-12 after:bg-card'
+        } relative border-2 border-foreground bg-card p-4 pb-5 flex flex-col gap-3 rounded-none select-none ${isTop ? 'cursor-grab active:cursor-grabbing' : ''}`}
       >
         {project.featured && <LatestWorkLabel className="absolute -top-3 -right-2 rotate-6" />}
-        <h3 className="text-xl font-black tracking-tighter leading-none">{project.title}</h3>
-        <p className="line-clamp-4 text-[13px] font-light leading-snug text-foreground/80">
-          {project.description}
-        </p>
-        <ProjectTags tags={project.tags} />
-        <div className="mt-auto pt-3 border-t border-foreground/10">
-          <ProjectLinkButtons project={project} />
-        </div>
+        <h3 className="text-[1.375rem] font-black tracking-tight leading-tight">{project.title}</h3>
+        <ProjectOverview key={String(isTop)} project={project} />
       </motion.div>
     </motion.div>
   );
@@ -313,7 +306,7 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
       </div>
 
       <div className="flex flex-col items-center gap-1 mt-1">
-        <div className="flex gap-2">
+        <div className="flex justify-center max-w-full">
           {projects.map((project, i) => (
             <button
               key={project.id}
@@ -325,7 +318,7 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
               }}
               aria-label={`Show ${project.title}`}
               aria-current={i === active}
-              className="p-2 -m-1"
+              className="grid place-items-center h-11 w-11 shrink"
             >
               <span
                 className={`block w-2.5 h-2.5 border-2 border-foreground transition-colors ${i === active ? 'bg-foreground' : 'bg-transparent'}`}
@@ -333,14 +326,10 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
             </button>
           ))}
         </div>
-        <span className="font-mono text-[11px] font-bold" aria-live="polite">
+        <span className="font-mono text-xs font-bold text-center" aria-live="polite">
           {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {projects[active].title}
         </span>
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/70">← Swipe →</span>
-      </div>
-
-      <div className="mt-3">
-        <ProjectActivityPreview project={projects[active]} />
       </div>
     </div>
   );

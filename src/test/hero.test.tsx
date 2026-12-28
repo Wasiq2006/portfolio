@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import HeroSection from '@/components/HeroSection';
 import ThemeProvider from '@/components/ThemeProvider';
 
@@ -13,11 +13,13 @@ const renderHero = () =>
 
 describe('HeroSection', () => {
   beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     // jsdom has no canvas implementation; the hero treats a null context as "no effect".
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -39,12 +41,33 @@ describe('HeroSection', () => {
     expect(screen.queryByText('Linux')).toBeNull();
   });
 
-  it('replaces the resume button with a greeting', () => {
+  it('replaces the resume button with a greeting', async () => {
     const { container } = renderHero();
 
     expect(container.querySelector('a[href="/resume.pdf"]')).toBeNull();
     expect(screen.queryByRole('button', { name: /resume/i })).toBeNull();
-    expect(screen.getByText(/Hi, I'm Wasiq\./)).toBeInTheDocument();
-    expect(screen.getByText(/This portfolio is my resume\./)).toBeInTheDocument();
+    expect(await screen.findByText('Hello, there', { selector: '.sr-only' })).toBeInTheDocument();
+  });
+
+  it('types the greeting one character at a time before the cursor', async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = renderHero();
+      const typed = container.querySelector('.visitor-cursor')!.previousElementSibling!;
+      expect(typed.textContent).toBe('');
+      await act(async () => { await vi.advanceTimersByTimeAsync(75); });
+      expect(typed.textContent).toBe('H');
+      await act(async () => { await vi.advanceTimersByTimeAsync(75); });
+      expect(typed.textContent).toBe('He');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('greets the visitor with their address', async () => {
+    const ip = '203.0.113.5';
+    vi.mocked(fetch).mockResolvedValue(Response.json({ ip }));
+    renderHero();
+    expect(await screen.findByText(`Hello, ${ip}`, { selector: '.sr-only' })).toBeInTheDocument();
   });
 });

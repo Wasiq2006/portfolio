@@ -61,12 +61,12 @@ const Index = () => {
       <EasterEgg />
       <Navbar />
       <ScrollToTop />
-      <Terminal />
+      <Terminal dockMobile />
       <main id="main-content">
         <HeroSection />
         <AboutSection />
         <ProjectsSection onProjectHover={handleProjectHover} />
-        <div id="activity" className="max-w-6xl mx-auto px-6 pb-14 md:pb-20">
+        <div id="activity" className="max-w-6xl mx-auto px-5 sm:px-6 pb-10 md:pb-20">
           <GithubActivity highlight={highlight} />
         </div>
         <ExperienceSection />
