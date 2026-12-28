@@ -102,7 +102,15 @@ const ProjectActivityPreview = ({ project }: ProjectActivityPreviewProps) => {
           />
         ))}
       </svg>
-      <p className="mt-2 font-mono text-[10px] leading-snug text-foreground/65">{caption}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+        <p className="font-mono text-[10px] leading-snug text-foreground/75">{caption}</p>
+        <a
+          href="#activity"
+          className="ml-auto shrink-0 whitespace-nowrap font-mono text-[10px] font-bold uppercase tracking-wider underline decoration-1 underline-offset-2 text-foreground/80 transition-colors hover:text-foreground"
+        >
+          Full graph <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </div>
   );
 };

@@ -77,6 +77,7 @@ blogData.blogs.forEach((post) => {
     headline: post.title,
     description: post.brief,
     datePublished: post.publishedAt,
+    ...(Array.isArray(post.tags) && post.tags.length > 0 ? { keywords: post.tags.join(', ') } : {}),
     image: imageUrl,
     url: postUrl,
     mainEntityOfPage: postUrl,

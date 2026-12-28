@@ -98,7 +98,8 @@
   /* Keep anchor targets clear of the fixed navbar. */
   section[id],
   main[id],
-  footer[id] {
+  footer[id],
+  #activity {
     scroll-margin-top: 4.5rem;
   }
 

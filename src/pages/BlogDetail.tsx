@@ -11,6 +11,7 @@ interface BlogPost {
   brief: string;
   publishedAt: string;
   readTime: string;
+  tags?: string[];
   image?: string;
   mediumUrl?: string;
   content: string;
@@ -394,6 +395,19 @@ const BlogDetail = () => {
             <span className="font-mono font-bold uppercase tracking-widest bg-foreground text-background px-2.5 py-1 text-[11px] sm:text-xs">
               {blog.readTime}
             </span>
+
+            {blog.tags && blog.tags.length > 0 && (
+              <ul className="flex flex-wrap items-center gap-2" aria-label="Topics">
+                {blog.tags.map((tag) => (
+                  <li
+                    key={tag}
+                    className="border border-foreground/25 bg-card px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground/75"
+                  >
+                    {tag}
+                  </li>
+                ))}
+              </ul>
+            )}
 
             {blog.mediumUrl && (
               <a

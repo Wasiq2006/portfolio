@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import BlogSection from '@/components/BlogSection';
 
@@ -25,6 +25,19 @@ describe('BlogSection', () => {
 
     fireEvent.mouseLeave(article);
     expect(onPostHover).toHaveBeenLastCalledWith(null);
+  });
+
+  it('shows reading time and topic tags on each write-up', () => {
+    renderBlog();
+
+    const first = screen.getByRole('heading', { name: /What If Biological Viruses/i }).closest('article')!;
+    expect(within(first).getByText('15 min read')).toBeInTheDocument();
+    expect(within(first).getByText('Cybersecurity')).toBeInTheDocument();
+    expect(within(first).getByText('Malware')).toBeInTheDocument();
+
+    const second = screen.getByRole('heading', { name: /Android-Based Home Server/i }).closest('article')!;
+    expect(within(second).getByText('12 min read')).toBeInTheDocument();
+    expect(within(second).getByText('Homelab')).toBeInTheDocument();
   });
 
   it('reports the publication date when a write-up button receives focus', () => {

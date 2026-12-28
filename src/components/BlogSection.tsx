@@ -12,6 +12,7 @@ interface BlogPost {
   brief: string;
   publishedAt: string;
   readTime: string;
+  tags?: string[];
   image?: string;
   mediumUrl?: string;
   content: string;
@@ -45,15 +46,15 @@ const BlogSection = ({ onPostHover }: BlogSectionProps) => {
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-3">
-                      <Calendar className="w-3 h-3 text-foreground/50" />
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/50">
+                      <Calendar className="w-3 h-3 text-foreground/70" />
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/70">
                         {new Date(post.publishedAt).toLocaleDateString(undefined, {
                           year: 'numeric',
                           month: 'short',
                           day: 'numeric',
                         })}
                       </span>
-                      <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/50 ml-auto">
+                      <span className="text-[10px] font-mono uppercase tracking-widest text-foreground/70 ml-auto">
                         {post.readTime}
                       </span>
                     </div>
@@ -62,9 +63,21 @@ const BlogSection = ({ onPostHover }: BlogSectionProps) => {
                       {post.title}
                     </h3>
 
-                    <p className="text-sm font-light text-foreground/70 mb-6 line-clamp-3 leading-relaxed">
+                    <p className="text-sm font-light text-foreground/80 mb-4 line-clamp-3 leading-relaxed">
                       {post.brief}
                     </p>
+
+                    {post.tags && post.tags.length > 0 && (
+                      <ul className="flex flex-wrap gap-1.5" aria-label="Topics">
+                        {post.tags.map((tag) => (
+                          <li key={tag}>
+                            <span className="inline-block border border-foreground/25 bg-background px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground/75">
+                              {tag}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                   </div>
 
                   <div className="mt-auto pt-4">
@@ -87,7 +100,7 @@ const BlogSection = ({ onPostHover }: BlogSectionProps) => {
               </Scroll3DCard>
             ))
           ) : (
-            <div className="col-span-full py-12 text-center border-2 border-foreground border-dashed opacity-50 w-full">
+            <div className="col-span-full py-12 text-center border-2 border-foreground border-dashed text-foreground/70 w-full">
               <p className="font-mono text-sm uppercase tracking-widest">
                 No blog posts found. Check back soon!
               </p>

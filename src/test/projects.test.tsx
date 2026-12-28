@@ -212,6 +212,8 @@ describe('ProjectDeck (phone)', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Show Android Based Home Server' }));
     expect(previewDates()).toEqual([]);
+
+    expect(screen.getByRole('link', { name: /full graph/i })).toHaveAttribute('href', '#activity');
   });
 
   it('clears the highlight when the deck scrolls out of view and restores it on return', () => {

@@ -66,7 +66,7 @@ const Index = () => {
         <HeroSection />
         <AboutSection />
         <ProjectsSection onProjectHover={handleProjectHover} />
-        <div className="max-w-6xl mx-auto px-6 pb-14 md:pb-20">
+        <div id="activity" className="max-w-6xl mx-auto px-6 pb-14 md:pb-20">
           <GithubActivity highlight={highlight} />
         </div>
         <ExperienceSection />
