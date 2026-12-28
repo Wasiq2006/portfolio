@@ -114,16 +114,6 @@
     font-size: clamp(2rem, 5.5vw, 4rem);
   }
 
-  .tech-label {
-    display: none;
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .tech-label {
-      display: block;
-    }
-  }
-
   .body-text {
     @apply text-foreground/80 leading-relaxed font-light;
     font-size: clamp(0.95rem, 1.4vw, 1.05rem);

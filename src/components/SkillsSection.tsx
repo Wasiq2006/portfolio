@@ -40,7 +40,7 @@ interface StackItem {
 const IdaProIcon = ({ className }: { className?: string }) => (
   <span
     aria-hidden="true"
-    className={`${className ?? ''} flex items-center justify-center font-mono text-[8px] sm:text-[10px] font-bold leading-none tracking-tight`}
+    className={`${className ?? ''} flex items-center justify-center font-mono text-[9px] sm:text-[10px] font-bold leading-none tracking-tight`}
   >
     IDA
   </span>
@@ -118,28 +118,25 @@ const SkillsSection = () => {
           {stack.map((category) => (
             <div
               key={category.label}
-              className="grid grid-cols-1 sm:grid-cols-[11rem_minmax(0,1fr)] gap-4 sm:gap-8 py-4 sm:py-5"
+              className="grid grid-cols-1 sm:grid-cols-[11rem_minmax(0,1fr)] gap-2.5 sm:gap-8 py-4 sm:py-5"
             >
-              <h3 className="font-mono text-xs font-bold uppercase tracking-[0.2em] text-foreground/70 sm:pt-3.5">
+              <h3 className="font-sans text-sm font-medium normal-case tracking-normal text-foreground/70 sm:font-mono sm:text-xs sm:font-bold sm:uppercase sm:tracking-[0.2em] sm:pt-3.5">
                 {category.label}
               </h3>
 
-              <ul className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <ul className="flex flex-wrap items-center gap-x-0 gap-y-4 sm:gap-3">
                 {category.items.map(({ name, icon: Icon }) => (
                   <li key={name} className="group relative flex flex-col items-center">
                     <span
                       aria-hidden="true"
-                      className="flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center border-2 border-foreground/15 bg-card text-foreground/45 transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background rounded-none"
+                      className="flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-none border-0 bg-transparent text-foreground/55 transition-all duration-200 group-hover:-translate-y-0.5 sm:border-2 sm:border-foreground/15 sm:bg-card sm:text-foreground/45 sm:group-hover:border-foreground sm:group-hover:bg-foreground sm:group-hover:text-background"
                     >
-                      <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                      <Icon className="h-6 w-6 sm:h-5 sm:w-5" />
                     </span>
                     <span className="sr-only">{name}</span>
-                    <span aria-hidden="true" className="tech-label mt-1 sm:mt-1.5 font-mono text-[8px] sm:text-[9px] font-bold uppercase tracking-wider text-foreground/60">
-                      {name}
-                    </span>
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 -translate-x-1/2 whitespace-nowrap border-2 border-foreground bg-background px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 rounded-none"
+                      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap border-2 border-foreground bg-background px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 sm:block rounded-none"
                       style={{ boxShadow: '2px 2px 0px 0px currentColor' }}
                     >
                       {name}
