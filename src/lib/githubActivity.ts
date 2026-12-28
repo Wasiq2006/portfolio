@@ -1,9 +1,10 @@
-/** Stagger the hover ripple across the calendar grid (~0–500ms). */
+/** Stagger the hover ripple across the calendar grid (~0–340ms). */
 export const cellDelay = (date: string) => {
   const epochDay = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
   const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay();
-  const week = Math.floor(epochDay / 7) % 53;
-  return `${week * 9 + dayOfWeek * 4}ms`;
+  // Calendar columns start on Sunday; epoch day 0 (Thu) needs +4 to align weeks.
+  const week = Math.floor((epochDay + 4) / 7) % 53;
+  return `${week * 6 + dayOfWeek * 2}ms`;
 };
 
 export const formatActivityDate = (date: string) => {

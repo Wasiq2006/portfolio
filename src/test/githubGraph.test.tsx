@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import GithubGraph from '@/components/GithubGraph';
-import { formatActivityTooltip, isWithinActivityRange } from '@/lib/githubActivity';
+import { cellDelay, formatActivityTooltip, isWithinActivityRange } from '@/lib/githubActivity';
 import ThemeProvider from '@/components/ThemeProvider';
 
 vi.mock('react-github-calendar', () => ({
@@ -41,6 +41,15 @@ describe('GithubGraph', () => {
     const cell = screen.getByTestId('calendar-cell');
     expect(cell.style.getPropertyValue('--gh-delay')).toMatch(/^\d+ms$/);
     expect(cell).toHaveStyle({ fill: '#737373' });
+  });
+
+  it('stagger the ripple column by column from Sunday to Saturday', () => {
+    const sunday = parseInt(cellDelay('2026-01-04'), 10);
+    const saturday = parseInt(cellDelay('2026-01-10'), 10);
+    const nextSunday = parseInt(cellDelay('2026-01-11'), 10);
+
+    expect(saturday - sunday).toBe(12);
+    expect(nextSunday - sunday).toBe(6);
   });
 
   it('shows the contribution count and date in the cell tooltip', () => {
