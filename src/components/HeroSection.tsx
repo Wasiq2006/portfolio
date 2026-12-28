@@ -195,14 +195,6 @@ const HeroSection = () => {
           <span className="block text-foreground/20">Mansoor.</span>
         </h1>
 
-        <p className="mt-7 font-mono text-[11px] sm:text-sm uppercase tracking-[0.18em] sm:tracking-[0.22em] text-foreground/70">
-          Cybersecurity &amp; AI student{' '}
-          <span aria-hidden="true" className="mx-1.5 text-foreground/30">
-            ·
-          </span>{' '}
-          Linux &amp; open source
-        </p>
-
         {/* Domain tags */}
         <div className="flex flex-wrap gap-2 justify-center mt-8 max-w-md mx-auto">
           {['Cyber Security', 'Artificial Intelligence', 'Linux'].map((tech) => (

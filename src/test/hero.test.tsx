@@ -21,11 +21,12 @@ describe('HeroSection', () => {
     vi.restoreAllMocks();
   });
 
-  it('shows one clear positioning line and an accessible name', () => {
+  it('shows an accessible name and no positioning subtitle', () => {
     renderHero();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Wasiq Mansoor.' })).toBeInTheDocument();
-    expect(screen.getByText(/Cybersecurity & AI student/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Cybersecurity & AI student/i)).toBeNull();
+    expect(screen.queryByText(/Linux & open source/i)).toBeNull();
     expect(screen.queryByText(/Security Researcher/i)).toBeNull();
   });
 
