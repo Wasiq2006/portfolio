@@ -21,6 +21,11 @@ export interface Project {
   /** Shown with a "Latest work" label. */
   featured?: boolean;
   links: ProjectLinks;
+  /**
+   * Days with commits in this project's GitHub repo (UTC dates), used to
+   * highlight the matching cells in the contribution graph on project hover.
+   */
+  contributionDates?: string[];
 }
 
 export const PROJECTS: Project[] = [
@@ -32,6 +37,7 @@ export const PROJECTS: Project[] = [
       'A DMS bar widget that shows Claude Code, Codex and OpenCode usage: rate limits, tokens and API-equivalent cost in your Linux desktop bar.',
     tags: ['QML', 'Python', 'Linux'],
     links: { source: 'https://github.com/Wasiq2006/dux-agent-usage' },
+    contributionDates: ['2026-11-13', '2026-11-14', '2026-11-16', '2026-11-18', '2026-11-21'],
   },
   {
     id: 'shehri-ai',
@@ -40,6 +46,7 @@ export const PROJECTS: Project[] = [
       'An AI-powered civic reporting platform for potholes and garbage. YOLOv8 models detect and score issues from photos, geotag them via EXIF GPS, and plot them on a live city heatmap, served by a hardened, rate-limited FastAPI backend.',
     tags: ['Python', 'FastAPI', 'YOLOv8', 'Computer Vision', 'React', 'Firebase', 'Leaflet'],
     links: { source: 'https://github.com/Wasiq2006/Shehri-AI' },
+    contributionDates: ['2026-09-18', '2026-09-22'],
   },
   {
     id: 'wrat',
@@ -48,6 +55,7 @@ export const PROJECTS: Project[] = [
       'A remote administration tool built for my own lab to study Windows diagnostics and command-and-control detection. Uses Discord WebSockets for transport, with PowerShell control and screen capture kept to controlled testing.',
     tags: ['Python', 'PowerShell', 'Discord WebSockets', 'C2 Research', 'Windows'],
     links: { source: 'https://github.com/Wasiq2006/WRAT' },
+    contributionDates: ['2026-08-27', '2026-12-04'],
   },
   {
     id: 'zabcal',
@@ -59,6 +67,28 @@ export const PROJECTS: Project[] = [
       source: 'https://github.com/Wasiq2006/zabcal',
       live: 'https://zabcal.vercel.app/',
     },
+    contributionDates: [
+      '2026-01-24',
+      '2026-03-01',
+      '2026-04-24',
+      '2026-05-28',
+      '2026-05-29',
+      '2026-05-31',
+      '2026-06-21',
+      '2026-06-22',
+      '2026-07-08',
+      '2026-07-27',
+      '2026-07-29',
+      '2026-08-09',
+      '2026-08-28',
+      '2026-09-04',
+      '2026-09-05',
+      '2026-09-10',
+      '2026-09-12',
+      '2026-09-17',
+      '2026-11-08',
+      '2026-11-26',
+    ],
   },
   {
     id: 'android-home-server',

@@ -2,8 +2,13 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 
 const GithubGraph = lazy(() => import('./GithubGraph'));
 
+interface GithubActivityProps {
+  highlightedDates?: string[];
+  highlightedProjectTitle?: string;
+}
+
 /** Delay the calendar chunk and its network request until it is near the viewport. */
-const GithubActivity = () => {
+const GithubActivity = ({ highlightedDates, highlightedProjectTitle }: GithubActivityProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
 
@@ -31,7 +36,10 @@ const GithubActivity = () => {
     <div ref={ref}>
       {show ? (
         <Suspense fallback={<div className="border-4 border-foreground p-4 bg-card min-h-[180px]" aria-hidden="true" />}>
-          <GithubGraph />
+          <GithubGraph
+            highlightedDates={highlightedDates}
+            highlightedProjectTitle={highlightedProjectTitle}
+          />
         </Suspense>
       ) : (
         <div className="border-4 border-foreground p-4 bg-card min-h-[180px]" aria-hidden="true" />

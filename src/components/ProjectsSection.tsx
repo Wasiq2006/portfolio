@@ -6,11 +6,15 @@ import SectionBlock from './SectionBlock';
 import ProjectIndex from './projects/ProjectIndex';
 import ProjectDeck from './projects/ProjectDeck';
 
-const ProjectsSection = () => (
+interface ProjectsSectionProps {
+  onProjectHover?: (projectId: string | null) => void;
+}
+
+const ProjectsSection = ({ onProjectHover }: ProjectsSectionProps) => (
   <SectionBlock id="projects" title="Projects">
     {/* Both layouts render; CSS picks one, so there is no flash of the wrong layout on load. */}
     <div className="hidden md:block">
-      <ProjectIndex projects={PROJECTS} />
+      <ProjectIndex projects={PROJECTS} onProjectHover={onProjectHover} />
     </div>
     {/* Bleed to the screen edges, then clip sideways: a card thrown off-screen must not
         widen the page (that made the fixed navbar buttons shift on swipe right).

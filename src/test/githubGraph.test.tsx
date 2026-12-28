@@ -18,10 +18,11 @@ vi.mock('react-github-calendar', () => ({
   }) => {
     const block = <rect data-testid="calendar-cell" data-level="2" style={{ fill: '#737373' }} />;
     const tooltipText = tooltips?.activity.text({ count: 3, date: '2026-01-05' });
+    const rendered = renderBlock ? renderBlock(block, { date: '2026-01-05' }) : block;
     return (
       <svg>
         <desc data-testid="calendar-tooltip">{tooltipText}</desc>
-        {renderBlock ? renderBlock(block, { date: '2026-01-05' }) : block}
+        {rendered}
       </svg>
     );
   },
@@ -57,5 +58,37 @@ describe('GithubGraph', () => {
     expect(formatActivityTooltip({ count: 1, date: '2026-01-05' })).toBe(
       '1 contribution on Jan 5, 2026'
     );
+  });
+
+  it('highlights cells for the hovered project and dims the rest', () => {
+    const { container } = render(
+      <ThemeProvider>
+        <GithubGraph
+          highlightedDates={['2026-01-05']}
+          highlightedProjectTitle="ZabCal"
+        />
+      </ThemeProvider>
+    );
+
+    expect(container.querySelector('.github-graph')).toHaveAttribute(
+      'data-project-active',
+      'true'
+    );
+    expect(screen.getByTestId('calendar-cell')).toHaveAttribute('data-project-match', 'true');
+    expect(screen.getByText('// ZabCal contributions')).toBeInTheDocument();
+  });
+
+  it('leaves cells unmarked for dates outside the hovered project', () => {
+    const { container } = render(
+      <ThemeProvider>
+        <GithubGraph highlightedDates={['2026-02-02']} highlightedProjectTitle="ZabCal" />
+      </ThemeProvider>
+    );
+
+    expect(container.querySelector('.github-graph')).toHaveAttribute(
+      'data-project-active',
+      'true'
+    );
+    expect(screen.getByTestId('calendar-cell')).not.toHaveAttribute('data-project-match');
   });
 });

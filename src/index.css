@@ -243,7 +243,7 @@ html.theme-switching *::after {
   /* GitHub graph: cells ripple and switch to GitHub green on hover. */
   .github-graph rect[data-level],
   .github-graph .react-activity-calendar__legend-colors rect {
-    transition: fill 300ms ease;
+    transition: fill 300ms ease, opacity 200ms ease;
   }
 
   .github-graph rect[data-level] {
@@ -334,8 +334,21 @@ html.theme-switching *::after {
     }
   }
 
+  /* Project hover: dim unrelated days and pop the days contributed to that project. */
+  .github-graph[data-project-active='true'] rect[data-level]:not([data-project-match='true']) {
+    opacity: 0.16;
+  }
+
+  .github-graph[data-project-active='true'] rect[data-project-match='true'] {
+    fill: hsl(var(--foreground));
+    opacity: 1;
+    animation: github-cell-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    animation-delay: var(--gh-delay, 0ms);
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .github-graph:hover rect[data-level] {
+    .github-graph:hover rect[data-level],
+    .github-graph[data-project-active='true'] rect[data-project-match='true'] {
       animation: none;
     }
   }

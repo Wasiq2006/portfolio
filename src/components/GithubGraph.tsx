@@ -1,11 +1,18 @@
-import { cloneElement } from 'react';
+import { cloneElement, useMemo } from 'react';
 import { GitHubCalendar } from 'react-github-calendar';
 import 'react-activity-calendar/tooltips.css';
 import { useTheme } from '@/hooks/useTheme';
 import { cellDelay, formatActivityTooltip } from '@/lib/githubActivity';
 
-const GithubGraph = () => {
+interface GithubGraphProps {
+  highlightedDates?: string[];
+  highlightedProjectTitle?: string;
+}
+
+const GithubGraph = ({ highlightedDates, highlightedProjectTitle }: GithubGraphProps) => {
   const { theme } = useTheme();
+  const matchDates = useMemo(() => new Set(highlightedDates ?? []), [highlightedDates]);
+  const hasProjectHighlight = matchDates.size > 0;
 
   return (
     <div className="border-4 border-foreground p-4 bg-card text-foreground hover:shadow-[8px_8px_0px_0px_currentColor] transition-all duration-300">
@@ -14,7 +21,10 @@ const GithubGraph = () => {
       </h3>
       {/* ~430 SVG squares: content-visibility lets the browser skip styling them
           while off-screen, which keeps theme switches cheap at the top of the page. */}
-      <div className="github-graph flex justify-center overflow-x-auto pb-2 [content-visibility:auto] [contain-intrinsic-size:auto_160px]">
+      <div
+        className="github-graph flex justify-center overflow-x-auto pb-2 [content-visibility:auto] [contain-intrinsic-size:auto_160px]"
+        data-project-active={hasProjectHighlight ? 'true' : undefined}
+      >
         <GitHubCalendar
           username="Wasiq2006"
           colorScheme={theme === 'midnight-indigo' ? 'dark' : 'light'}
@@ -39,12 +49,15 @@ const GithubGraph = () => {
                 ...block.props.style,
                 '--gh-delay': cellDelay(activity.date),
               } as React.CSSProperties,
-            })
+              'data-project-match': matchDates.has(activity.date) ? 'true' : undefined,
+            } as React.SVGProps<SVGRectElement>)
           }
         />
       </div>
       <div className="mt-2 text-right font-mono text-xs text-gray-600">
-        // contribs over last year
+        {hasProjectHighlight && highlightedProjectTitle
+          ? `// ${highlightedProjectTitle} contributions`
+          : '// contribs over last year'}
       </div>
     </div>
   );

@@ -29,6 +29,17 @@ describe('projects data', () => {
     expect(new Set(PROJECTS.map((p) => p.id)).size).toBe(PROJECTS.length);
     expect(PROJECTS.filter((p) => p.featured)).toHaveLength(1);
   });
+
+  it('provides contribution dates for GitHub-backed projects', () => {
+    const dux = PROJECTS.find((p) => p.id === 'dux-agent-usage');
+    const zabcal = PROJECTS.find((p) => p.id === 'zabcal');
+
+    expect(dux?.contributionDates).toContain('2026-11-13');
+    expect(zabcal?.contributionDates?.length).toBeGreaterThan(5);
+    for (const date of zabcal?.contributionDates ?? []) {
+      expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
 });
 
 describe('ProjectIndex (desktop)', () => {
@@ -97,6 +108,19 @@ describe('ProjectIndex (desktop)', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('reports the hovered project id so the graph can highlight its days', () => {
+    const onProjectHover = vi.fn();
+    withRouter(<ProjectIndex projects={PROJECTS} onProjectHover={onProjectHover} />);
+    const [, second] = headers();
+    const secondRow = second.closest('li')!;
+
+    fireEvent.pointerOver(secondRow, { pointerType: 'mouse', relatedTarget: null });
+    expect(onProjectHover).toHaveBeenLastCalledWith('shehri-ai');
+
+    fireEvent.pointerOut(secondRow, { pointerType: 'mouse', relatedTarget: null });
+    expect(onProjectHover).toHaveBeenLastCalledWith(null);
   });
 
   it('shows only the buttons a project has links for', () => {

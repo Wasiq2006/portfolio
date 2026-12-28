@@ -26,7 +26,12 @@ interface OpenPanel {
  * collapses it again. Clicking pins/toggles a panel, and keyboard/touch users
  * use the button as a normal accordion control.
  */
-const ProjectIndex = ({ projects }: { projects: Project[] }) => {
+interface ProjectIndexProps {
+  projects: Project[];
+  onProjectHover?: (projectId: string | null) => void;
+}
+
+const ProjectIndex = ({ projects, onProjectHover }: ProjectIndexProps) => {
   const [open, setOpen] = useState<OpenPanel | null>(null);
   const openRef = useRef<OpenPanel | null>(null);
   const openTimer = useRef<number | null>(null);
@@ -77,6 +82,7 @@ const ProjectIndex = ({ projects }: { projects: Project[] }) => {
 
   const handlePointerEnter = (id: string) => (e: ReactPointerEvent<HTMLLIElement>) => {
     if (e.pointerType !== 'mouse') return;
+    onProjectHover?.(id);
     clearCloseTimer();
     clearOpenTimer();
     if (openRef.current?.id === id) return;
@@ -90,6 +96,7 @@ const ProjectIndex = ({ projects }: { projects: Project[] }) => {
 
   const handlePointerLeave = (e: ReactPointerEvent<HTMLLIElement>) => {
     if (e.pointerType !== 'mouse') return;
+    onProjectHover?.(null);
     clearOpenTimer();
     clearCloseTimer();
     const current = openRef.current;
@@ -147,6 +154,13 @@ const ProjectIndex = ({ projects }: { projects: Project[] }) => {
                   aria-expanded={isOpen}
                   aria-controls={panelId}
                   onMouseEnter={playHover}
+                  onFocus={() => onProjectHover?.(project.id)}
+                  onBlur={(e) => {
+                    const next = e.relatedTarget as Node | null;
+                    if (!next || !e.currentTarget.closest('li')?.contains(next)) {
+                      onProjectHover?.(null);
+                    }
+                  }}
                   onClick={() => {
                     playClick();
                     handleToggle(project.id);
