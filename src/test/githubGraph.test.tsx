@@ -60,6 +60,7 @@ const ACTIVITY_RESPONSE = {
     { date: '2026-01-05', count: 3, level: 2 },
     { date: '2025-12-30', count: 1, level: 1 },
     { date: '2024-03-23', count: 1, level: 1 },
+    { date: '2026-04-01', count: 0, level: 0 },
   ] satisfies ActivityDay[],
 };
 
@@ -184,6 +185,44 @@ describe('GithubGraph', () => {
       'true'
     );
     expect(screen.getByText('// write-up · Mar 23, 2024')).toBeInTheDocument();
+  });
+
+  it('shows a tapped cell count and date in the caption, and clears it on a second tap', async () => {
+    const { container } = renderGraph();
+    await screen.findByText('2026');
+    const caption = () => container.querySelector('.activity-footer > span');
+
+    const cell = screen.getByTestId('calendar-cell-2026-01-05');
+    fireEvent.click(cell);
+    expect(caption()).toHaveTextContent('3 contributions on Jan 5, 2026');
+    expect(cell).toHaveAttribute('data-selected', 'true');
+
+    fireEvent.click(cell);
+    expect(caption()).toHaveTextContent('432 contributions in 2026');
+    expect(cell).not.toHaveAttribute('data-selected');
+  });
+
+  it('clears a tapped cell caption when moving to another year', async () => {
+    const { container } = renderGraph();
+    await screen.findByText('2026');
+    const caption = () => container.querySelector('.activity-footer > span');
+
+    fireEvent.click(screen.getByTestId('calendar-cell-2026-01-05'));
+    expect(caption()).toHaveTextContent('3 contributions on Jan 5, 2026');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous year' }));
+    expect(caption()).toHaveTextContent('149 contributions in 2025');
+  });
+
+  it('does not change level 0 cells when selected', async () => {
+    const { container } = renderGraph();
+    await screen.findByText('2026');
+    const caption = () => container.querySelector('.activity-footer > span');
+
+    const zero = screen.getByTestId('calendar-cell-2026-04-01');
+    fireEvent.click(zero);
+    expect(caption()).toHaveTextContent('0 contributions on Apr 1, 2026');
+    expect(zero).not.toHaveAttribute('data-selected');
   });
 
   it('ignores highlight dates that are not in the loaded activity data', async () => {

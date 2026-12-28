@@ -363,6 +363,13 @@ html.theme-switching *::after {
     }
   }
 
+  /* Tapped cell: outline it so the selected day is obvious without hover. */
+  .github-graph rect[data-selected='true'] {
+    stroke: hsl(var(--foreground)) !important;
+    stroke-width: 2px;
+    paint-order: stroke;
+  }
+
   /* Project/write-up hover: dim unrelated days and pop matching dates right away. */
   .github-graph[data-highlight-active='true'] rect[data-level]:not([data-highlight-match='true']) {
     opacity: 0.3;
@@ -540,4 +547,11 @@ html.lenis body {
   border: 2px solid hsl(var(--foreground));
   border-radius: 0 !important;
   font-family: 'Courier New', monospace;
+}
+
+/* On touch devices the Activity caption shows the tapped day instead of a hover tooltip. */
+@media (hover: none) and (pointer: coarse) {
+  .react-activity-calendar__tooltip {
+    display: none !important;
+  }
 }

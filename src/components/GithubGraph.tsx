@@ -46,9 +46,11 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
   const [activities, setActivities] = useState<ActivityDay[] | null>(null);
   const [yearSummaries, setYearSummaries] = useState<ActivityYearSummary[]>([]);
   const [visibleYear, setVisibleYear] = useState<number | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
+  const didDragRef = useRef(false);
   const dragRef = useRef<{ pointerId: number; startX: number; startScrollLeft: number } | null>(
     null
   );
@@ -98,7 +100,11 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
         ACTIVITY_BLOCK_STEP
       );
       if (computed == null) return;
-      setVisibleYear(nearestYear(years, computed));
+      const nextYear = nearestYear(years, computed);
+      setVisibleYear(nextYear);
+      setSelectedDate((date) =>
+        date && Number(date.slice(0, 4)) !== nextYear ? null : date
+      );
     };
 
     // Open on the latest activity so narrow screens still show the most recent months.
@@ -127,15 +133,26 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
         : `// ${highlight.label} contributions`
       : null;
 
+  const selectedActivity = useMemo(
+    () => (selectedDate ? activities?.find((activity) => activity.date === selectedDate) ?? null : null),
+    [activities, selectedDate]
+  );
+
   const visibleTotal =
     visibleYear != null
       ? (yearSummaries.find((item) => item.year === visibleYear)?.total ?? 0)
       : 0;
   const statusText =
+    (selectedActivity ? formatActivityTooltip(selectedActivity) : null) ??
     highlightCaption ??
     (visibleYear != null
       ? `${visibleTotal} ${visibleTotal === 1 ? 'contribution' : 'contributions'} in ${visibleYear}`
       : '');
+
+  const selectActivity = (activity: ActivityDay) => {
+    if (didDragRef.current) return;
+    setSelectedDate((current) => (current === activity.date ? null : activity.date));
+  };
 
   const visibleYearIndex =
     visibleYear != null ? yearSummaries.findIndex((item) => item.year === visibleYear) : -1;
@@ -163,6 +180,7 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
       window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
     setVisibleYear(year);
+    setSelectedDate(null);
     suppressScrollSync.current = true;
     if (typeof scroller.scrollTo === 'function') {
       scroller.scrollTo({ left: target, behavior: reduceMotion ? 'auto' : 'smooth' });
@@ -194,6 +212,7 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
   };
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    didDragRef.current = false;
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
     const scroller = scrollRef.current;
     // Leave native scrollbar dragging to the browser.
@@ -213,6 +232,7 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
     if (!scroller) return;
     const delta = e.clientX - drag.startX;
     if (Math.abs(delta) < 2 && scroller.scrollLeft === drag.startScrollLeft) return;
+    didDragRef.current = true;
     e.preventDefault();
     scroller.scrollLeft = drag.startScrollLeft - delta;
   };
@@ -260,16 +280,16 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
       </div>
 
       {error ? (
-        <p className="font-mono text-xs text-gray-600">// could not load GitHub activity</p>
+        <p className="font-mono text-xs text-foreground/75">// could not load GitHub activity</p>
       ) : !activities ? (
         <div className="min-h-[180px]" aria-hidden="true" />
       ) : (
         <>
           <p
-            className="mb-1 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-gray-600 md:hidden"
+            className="mb-1 text-center font-mono text-[10px] uppercase tracking-[0.18em] text-foreground/70 md:hidden"
             aria-hidden="true"
           >
-            ← Swipe months →
+            ← Swipe months · tap a day →
           </p>
           <div
             ref={scrollRef}
@@ -306,16 +326,19 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
                     ...block.props.style,
                     '--gh-delay': cellDelay(activity.date),
                   } as React.CSSProperties,
+                  onClick: () => selectActivity(activity),
                   'data-highlight-match': matchDates.has(activity.date)
                     ? 'true'
                     : undefined,
+                  'data-selected':
+                    selectedDate === activity.date && activity.level > 0 ? 'true' : undefined,
                 } as React.SVGProps<SVGRectElement>)
               }
             />
           </div>
 
-          <div className="activity-footer mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-gray-600">
-            <span>{statusText}</span>
+          <div className="activity-footer mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs text-foreground/75">
+            <span aria-live="polite">{statusText}</span>
             <div className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-2">
               <div
                 className="react-activity-calendar__legend-colors flex items-center gap-[3px]"
