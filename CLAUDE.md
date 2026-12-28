@@ -4,7 +4,7 @@ Context and conventions for AI assistants working on this codebase.
 
 ## Project Overview
 
-Personal portfolio for Wasiq Mansoor (Cyber Security & Artificial Intelligence), live at **https://www.wasiq.tech**. It is a static, client-side React SPA with a neo-brutalist look: matrix-rain hero, an interactive terminal (Ctrl+K), a GitHub contribution graph, a projects index (desktop) / swipeable card deck (phone), a markdown blog, sound effects and a two-theme toggle.
+Personal portfolio for Wasiq Mansoor (ML Security Engineer), live at **https://www.wasiq.tech**. It is a static, client-side React SPA with a neo-brutalist look: matrix-rain hero, an interactive terminal (Ctrl+K), a GitHub contribution graph, a projects index (desktop) / swipeable card deck (phone), a markdown blog, sound effects and a two-theme toggle.
 
 There is **no backend**. It deploys to Vercel as static files (`vercel.json`, with a catch-all rewrite to `/index.html` so client-side routes fall through to React Router instead of Vercel's 404).
 
@@ -79,7 +79,7 @@ npm run type-check   # tsc --noEmit
 - `Finale.tsx` is the footer and the only contact section (`id="contact"`: the navbar Contact link points here). Its "Let's Connect" heading sits above the social links; there is no separate contact form section.
 - `GithubGraph.tsx` fetches all `Wasiq2006` activity years (`?y=all`) and renders `ActivityCalendar` directly under the `Activity_` heading with the visible year on the right. The graph opens on the latest activity and scrolls/drags horizontally across years; the year updates from the scroll position and prev/next buttons jump between years. The footer shows the visible year's total, the legend, and a `View GitHub` link. On phones a `Swipe months` hint sits above the scrollable graph. Projects list `contributionDates` in `projects.ts`; hovering a desktop project row or swiping the phone `ProjectDeck` highlights the active project's days in GitHub green. The phone deck shows a compact `ProjectActivityPreview` year heatmap under its pager so the highlight is visible while swiping, and its highlight clears once the deck is mostly scrolled out of view so the full Activity graph returns to normal. Hovering a write-up in `BlogSection.tsx` highlights its `publishedAt` date in amber. Both pass through `Index.tsx`, which dims unrelated days.
 - `SmoothScroll.tsx` runs Lenis and starts after the `loading-animation-complete` event from `LoadingPage`. It also intercepts in-page `#hash` links so they scroll through Lenis. Use `scrollToTarget()` from `src/lib/scroll.ts` for programmatic scrolling instead of `window.scrollTo`.
-- The resume button stays clickable and displays "Resume not available"; `public/resume.pdf` is removed until a new resume is ready.
+- The hero has no resume download button; the portfolio itself is the resume, so a short greeting sits under the social links.
 - `Navbar.tsx` shows the dot-matrix `NavMark.tsx` next to the links; its dots animate on hover/focus through `.nav-logo` rules in `src/index.css`.
 - `Terminal.tsx` is a modal dialog: it traps Tab, restores focus on close, and is mounted on both `Index` and `NotFound`.
 - **ω mark:** a 9×7 dot-matrix omega defined in `src/data/omega.json`, rendered by `OmegaMark.tsx` in the loading screen and `NavMark.tsx` in the navbar (plus the mobile `MenuGlyph`).

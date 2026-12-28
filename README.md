@@ -1,6 +1,6 @@
 # Wasiq Mansoor — Portfolio
 
-**Cyber Security & Artificial Intelligence**
+**ML Security Engineer**
 
 [**Live Site**](https://www.wasiq.tech/)
 

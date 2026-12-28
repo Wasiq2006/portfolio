@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import HeroSection from '@/components/HeroSection';
 import ThemeProvider from '@/components/ThemeProvider';
 
@@ -30,22 +30,21 @@ describe('HeroSection', () => {
     expect(screen.queryByText(/Security Researcher/i)).toBeNull();
   });
 
-  it('shows the square domain tags', () => {
+  it('shows only the ML Security Engineer tagline', () => {
     renderHero();
 
-    expect(screen.getByText('Cyber Security')).toBeInTheDocument();
-    expect(screen.getByText('Artificial Intelligence')).toBeInTheDocument();
-    expect(screen.getByText('Linux')).toBeInTheDocument();
+    expect(screen.getByText('ML Security Engineer')).toBeInTheDocument();
+    expect(screen.queryByText('Cyber Security')).toBeNull();
+    expect(screen.queryByText('Artificial Intelligence')).toBeNull();
+    expect(screen.queryByText('Linux')).toBeNull();
   });
 
-  it('keeps the resume button clickable and says it is not available', () => {
+  it('replaces the resume button with a greeting', () => {
     const { container } = renderHero();
 
     expect(container.querySelector('a[href="/resume.pdf"]')).toBeNull();
-    const resume = screen.getByRole('button', { name: /resume/i });
-    expect(resume).toBeEnabled();
-
-    fireEvent.click(resume);
-    expect(screen.getByRole('status')).toHaveTextContent('Resume not available');
+    expect(screen.queryByRole('button', { name: /resume/i })).toBeNull();
+    expect(screen.getByText(/Hi, I'm Wasiq\./)).toBeInTheDocument();
+    expect(screen.getByText(/This portfolio is my resume\./)).toBeInTheDocument();
   });
 });
