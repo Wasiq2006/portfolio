@@ -240,6 +240,122 @@ html.theme-switching *::after {
     }
   }
 
+  /* GitHub graph: cells ripple and switch to GitHub green on hover. */
+  .github-graph rect[data-level],
+  .github-graph .react-activity-calendar__legend-colors rect {
+    transition: fill 300ms ease;
+  }
+
+  .github-graph rect[data-level] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  @keyframes github-cell-pop {
+    0% {
+      transform: scale(1);
+    }
+    45% {
+      transform: scale(1.45);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @media (hover: hover) {
+    .github-graph:hover rect[data-level='0'] {
+      fill: #ebedf0;
+    }
+
+    .github-graph:hover rect[data-level='1'] {
+      fill: #9be9a8;
+    }
+
+    .github-graph:hover rect[data-level='2'] {
+      fill: #40c463;
+    }
+
+    .github-graph:hover rect[data-level='3'] {
+      fill: #30a14e;
+    }
+
+    .github-graph:hover rect[data-level='4'] {
+      fill: #216e39;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='0'] {
+      fill: #161b22;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='1'] {
+      fill: #0e4429;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='2'] {
+      fill: #006d32;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='3'] {
+      fill: #26a641;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='4'] {
+      fill: #39d353;
+    }
+
+    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(1) rect {
+      fill: #ebedf0;
+    }
+
+    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
+      fill: #9be9a8;
+    }
+
+    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
+      fill: #40c463;
+    }
+
+    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
+      fill: #30a14e;
+    }
+
+    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
+      fill: #216e39;
+    }
+
+    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(1) rect {
+      fill: #161b22;
+    }
+
+    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
+      fill: #0e4429;
+    }
+
+    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
+      fill: #006d32;
+    }
+
+    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
+      fill: #26a641;
+    }
+
+    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
+      fill: #39d353;
+    }
+
+    .github-graph:hover rect[data-level] {
+      animation: github-cell-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      animation-delay: var(--gh-delay, 0ms);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .github-graph:hover rect[data-level] {
+      animation: none;
+    }
+  }
+
   @keyframes spin {
     from {
       transform: rotate(0deg);
