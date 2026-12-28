@@ -1,7 +1,8 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import ProjectIndex from '@/components/projects/ProjectIndex';
 import ProjectDeck from '@/components/projects/ProjectDeck';
+import ProjectsSection from '@/components/ProjectsSection';
 import { PROJECTS, projectStatus } from '@/data/projects';
 
 vi.mock('@/hooks/useSoundEffects', () => ({ playClick: vi.fn(), playHover: vi.fn() }));
@@ -180,5 +181,52 @@ describe('ProjectDeck (phone)', () => {
     const topHeading = screen.getByRole('heading', { name: 'Dux Agent Usage' });
     // Behind cards are aria-hidden, so only the top card's heading is in the accessibility tree.
     expect(screen.getAllByRole('heading')).toEqual([topHeading]);
+  });
+
+  it('reports the active card so the graph can highlight its contribution days', async () => {
+    const onProjectHover = vi.fn();
+    withRouter(<ProjectDeck projects={PROJECTS} onProjectHover={onProjectHover} />);
+    const deck = screen.getByRole('region', { name: 'Projects' });
+
+    expect(onProjectHover).toHaveBeenLastCalledWith('dux-agent-usage');
+
+    fireEvent.keyDown(deck, { key: 'ArrowRight' });
+    await flush();
+    expect(onProjectHover).toHaveBeenLastCalledWith('shehri-ai');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Android Based Home Server' }));
+    expect(onProjectHover).toHaveBeenLastCalledWith('android-home-server');
+  });
+});
+
+describe('ProjectsSection (responsive project highlight)', () => {
+  const initialWidth = window.innerWidth;
+  const setViewportWidth = (width: number) => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, writable: true, value: width });
+  };
+
+  afterEach(() => {
+    setViewportWidth(initialWidth);
+  });
+
+  it('does not let the hidden phone deck highlight a project on desktop', () => {
+    setViewportWidth(1024);
+    const onProjectHover = vi.fn();
+    withRouter(<ProjectsSection onProjectHover={onProjectHover} />);
+    expect(onProjectHover).not.toHaveBeenCalled();
+  });
+
+  it('highlights the active phone card and clears it when unmounted', async () => {
+    setViewportWidth(375);
+    const onProjectHover = vi.fn();
+    const { unmount } = withRouter(<ProjectsSection onProjectHover={onProjectHover} />);
+
+    await waitFor(() => expect(onProjectHover).toHaveBeenLastCalledWith('dux-agent-usage'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Shehri AI' }));
+    expect(onProjectHover).toHaveBeenLastCalledWith('shehri-ai');
+
+    unmount();
+    expect(onProjectHover).toHaveBeenLastCalledWith(null);
   });
 });

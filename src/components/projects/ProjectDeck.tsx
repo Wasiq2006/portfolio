@@ -145,17 +145,41 @@ const DeckCard = ({ project, depth, reducedMotion, onDragSide, onThrown, registe
   );
 };
 
+interface ProjectDeckProps {
+  projects: Project[];
+  onProjectHover?: (projectId: string | null) => void;
+}
+
 /**
  * Phone layout: a looping stack of cards. Swipe right for the next project,
  * left to go back. Also driven by the dots and the arrow keys.
  */
-const ProjectDeck = ({ projects }: { projects: Project[] }) => {
+const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
   const total = projects.length;
   const [active, setActive] = useState(0);
   const [peekPrev, setPeekPrev] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
   const throwRef = useRef<((dir: Direction) => Promise<void>) | null>(null);
   const busy = useRef(false);
+  const onProjectHoverRef = useRef(onProjectHover);
+
+  useEffect(() => {
+    onProjectHoverRef.current = onProjectHover;
+  }, [onProjectHover]);
+
+  // No hover on phones, so the active card drives the graph highlight instead.
+  const reportsHighlight = onProjectHover != null;
+  useEffect(() => {
+    if (!reportsHighlight) return;
+    const project = projects[active];
+    if (project) onProjectHoverRef.current?.(project.id);
+  }, [active, projects, reportsHighlight]);
+
+  // Clear the deck's highlight when the desktop layout takes over or it unmounts.
+  useEffect(() => {
+    if (!reportsHighlight) return;
+    return () => onProjectHoverRef.current?.(null);
+  }, [reportsHighlight]);
 
   const registerThrow = useCallback((fn: ((dir: Direction) => Promise<void>) | null) => {
     throwRef.current = fn;
