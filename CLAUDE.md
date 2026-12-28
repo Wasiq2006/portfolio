@@ -61,7 +61,7 @@ npm run type-check   # tsc --noEmit
 - Use the `@/` alias for imports from `src/`.
 - Profile data, links and the site URL live in `src/data/constants.ts`. Don't hardcode them in components.
 - **Canonical origin is `https://www.wasiq.tech`** (with `www`). It is defined as `SITE_URL` in both `src/data/constants.ts` and `scripts/generate-blog-static-pages.js`; keep them in sync.
-- Theme: two themes, `light` and `midnight-indigo`, applied as a class on `<html>`. Read and toggle them via `useTheme()`; never create a second source of theme state. A small inline script in `index.html` applies the saved theme before first paint to avoid a flash; keep its storage key and colors in sync with `ThemeProvider.tsx`.
+- Theme: two themes, `light` and `midnight-indigo` (default), applied as a class on `<html>`. `midnight-indigo` is used unless the visitor explicitly saved `light` in `localStorage`. Read and toggle them via `useTheme()`; never create a second source of theme state. A small inline script in `index.html` applies the same default/saved preference before first paint to avoid a flash; keep its storage key and colors in sync with `ThemeProvider.tsx`.
 - Wrap new portfolio sections in `<SectionBlock id=... title=...>` and add them to `src/pages/Index.tsx` plus a nav link in `Navbar.tsx`.
 - Before adding a dependency, check it's actually needed; unused shadcn/Radix starter packages were removed on purpose.
 

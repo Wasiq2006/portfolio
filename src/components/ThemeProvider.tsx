@@ -10,9 +10,10 @@ const REVEAL_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 const readSavedTheme = (): Theme => {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'midnight-indigo' ? 'midnight-indigo' : 'light';
+    // Dark is the default; only an explicit saved preference switches to light.
+    return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'midnight-indigo';
   } catch {
-    return 'light';
+    return 'midnight-indigo';
   }
 };
 

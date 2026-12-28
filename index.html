@@ -9,18 +9,22 @@
       content="Portfolio of Wasiq Mansoor - Cyber Security &amp; Artificial Intelligence, specializing in infrastructure security, threat prevention, computer vision, and Linux system administration."
     />
     <meta name="author" content="Wasiq Mansoor" />
-    <meta name="theme-color" content="#f5f5f5" />
-    <!-- Apply the saved theme before first paint so dark-theme visitors don't get a light flash. Keep in sync with ThemeProvider.tsx. -->
+    <meta name="theme-color" content="#0B0B0B" />
+    <!-- Apply the theme before first paint. Dark is the default; light only when explicitly saved. Keep in sync with ThemeProvider.tsx. -->
     <script>
       (function () {
+        var light = false;
         try {
-          if (localStorage.getItem('theme') === 'midnight-indigo') {
-            document.documentElement.classList.add('midnight-indigo');
-            var meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', '#0B0B0B');
-          }
+          light = localStorage.getItem('theme') === 'light';
         } catch (e) {
-          /* Storage blocked (private mode): fall back to the light theme. */
+          /* Storage blocked (private mode): keep the default dark theme. */
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (light) {
+          if (meta) meta.setAttribute('content', '#f5f5f5');
+        } else {
+          document.documentElement.classList.add('midnight-indigo');
+          if (meta) meta.setAttribute('content', '#0B0B0B');
         }
       })();
     </script>

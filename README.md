@@ -38,7 +38,7 @@ The dev server runs at **http://localhost:8080**.
 
 ## Features
 
-- Neo-brutalist design with light and midnight-indigo themes (circular View Transition reveal)
+- Neo-brutalist design defaulting to the midnight-indigo dark theme, with a light theme toggle (circular View Transition reveal)
 - Matrix-rain hero with reduced-motion fallbacks
 - Projects: desktop hover accordion, phone swipe deck with keyboard support
 - Separate Experience and Education sections

@@ -94,7 +94,7 @@ describe('GithubGraph', () => {
 
     const cell = screen.getByTestId('calendar-cell-2026-01-05');
     expect(cell.style.getPropertyValue('--gh-delay')).toMatch(/^\d+ms$/);
-    expect(cell).toHaveStyle({ fill: '#e5e5e5' });
+    expect(cell).toHaveStyle({ fill: '#1D1D1D' });
 
     const legend = container.querySelector('.react-activity-calendar__legend-colors');
     expect(legend?.querySelectorAll('svg')).toHaveLength(5);
