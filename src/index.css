@@ -264,10 +264,6 @@ html.theme-switching *::after {
   }
 
   @media (hover: hover) {
-    .github-graph:hover rect[data-level='0'] {
-      fill: #ebedf0;
-    }
-
     .github-graph:hover rect[data-level='1'] {
       fill: #9be9a8;
     }
@@ -282,10 +278,6 @@ html.theme-switching *::after {
 
     .github-graph:hover rect[data-level='4'] {
       fill: #216e39;
-    }
-
-    html.midnight-indigo .github-graph:hover rect[data-level='0'] {
-      fill: #161b22;
     }
 
     html.midnight-indigo .github-graph:hover rect[data-level='1'] {
@@ -304,10 +296,6 @@ html.theme-switching *::after {
       fill: #39d353;
     }
 
-    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(1) rect {
-      fill: #ebedf0;
-    }
-
     .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
       fill: #9be9a8;
     }
@@ -322,10 +310,6 @@ html.theme-switching *::after {
 
     .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
       fill: #216e39;
-    }
-
-    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(1) rect {
-      fill: #161b22;
     }
 
     html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {

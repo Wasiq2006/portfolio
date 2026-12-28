@@ -120,8 +120,8 @@ const HeroSection = () => {
         if (y > 0) {
           // Leading character (darker & crisp)
           if (isMidnight) {
-            ctx.fillStyle = 'rgba(74, 222, 128, 0.8)';
-            ctx.shadowColor = '#22c55e';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.75)';
             ctx.shadowBlur = 3;
           } else {
             ctx.fillStyle = 'rgba(30, 41, 59, 0.7)';
@@ -133,7 +133,7 @@ const HeroSection = () => {
           // Trail characters (dimmer & subtle)
           const trailChar = chars[Math.floor(Math.random() * chars.length)];
           if (isMidnight) {
-            ctx.fillStyle = 'rgba(34, 197, 94, 0.4)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
             ctx.shadowBlur = 0;
           } else {
             ctx.fillStyle = 'rgba(51, 65, 85, 0.45)';
