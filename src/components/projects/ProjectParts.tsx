@@ -38,10 +38,10 @@ export const ProjectLinkButtons = ({ project }: { project: Project }) => {
 };
 
 export const ProjectTags = ({ tags }: { tags: string[] }) => (
-  <ul className="flex flex-wrap gap-2" aria-label="Tech stack">
+  <ul className="flex flex-wrap gap-1.5 md:gap-2" aria-label="Tech stack">
     {tags.map((tag) => (
       <li key={tag}>
-        <Badge variant="secondary" className="font-mono text-[10px] md:text-xs font-bold border border-foreground/10 px-2 py-1">
+        <Badge variant="secondary" className="rounded-none border border-foreground/15 px-2 py-0.5 font-mono text-[10px] font-bold md:py-1">
           {tag}
         </Badge>
       </li>

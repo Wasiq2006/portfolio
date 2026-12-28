@@ -172,7 +172,7 @@ describe('ProjectDeck (phone)', () => {
   it('keeps card stacking local so cards never draw over the mobile menu', () => {
     withRouter(<ProjectDeck projects={PROJECTS} />);
     // Cards use z-index 47-50 to stack; `isolate` stops those competing with page layers.
-    const stack = screen.getByRole('heading', { name: 'Dux Agent Usage' }).closest('.grid')!;
+    const stack = screen.getByTestId('project-deck-stack');
     expect(stack).toHaveClass('isolate');
   });
 
