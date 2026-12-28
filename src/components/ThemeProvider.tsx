@@ -19,7 +19,7 @@ const readSavedTheme = (): Theme => {
 // Matches the inline pre-paint script and <meta name="theme-color"> in index.html.
 const THEME_COLORS: Record<Theme, string> = {
   light: '#f5f5f5',
-  'midnight-indigo': '#191825',
+  'midnight-indigo': '#0B0B0B',
 };
 
 const applyThemeClass = (theme: Theme) => {

@@ -46,34 +46,34 @@
     --foreground-rgb: 13, 13, 13;
   }
 
-  /* Dark Theme — colors sampled from the reference dark palette. */
+  /* Dark Theme — #0B0B0B base with the lavender foreground palette. */
   html.midnight-indigo {
-    --background: 245 21% 12%;
+    --background: 0 0% 4.3%;
     --foreground: 261 47% 83%;
 
-    --card: 245 19% 13%;
+    --card: 0 0% 7%;
     --card-foreground: 261 47% 83%;
 
-    --popover: 245 19% 13%;
+    --popover: 0 0% 7%;
     --popover-foreground: 261 47% 83%;
 
     --primary: 261 47% 83%;
-    --primary-foreground: 245 21% 12%;
+    --primary-foreground: 0 0% 4.3%;
 
-    --secondary: 245 13% 19%;
+    --secondary: 0 0% 10%;
     --secondary-foreground: 261 47% 83%;
 
-    --muted: 245 13% 19%;
+    --muted: 0 0% 12%;
     --muted-foreground: 255 25% 65%;
 
     --accent: 261 47% 83%;
-    --accent-foreground: 245 21% 12%;
+    --accent-foreground: 0 0% 4.3%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 245 21% 12%;
+    --destructive-foreground: 0 0% 4.3%;
 
-    --border: 243 14% 28%;
-    --input: 245 13% 19%;
+    --border: 0 0% 20%;
+    --input: 0 0% 10%;
     --ring: 261 47% 83%;
 
     --foreground-rgb: 206, 192, 232;

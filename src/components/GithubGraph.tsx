@@ -23,7 +23,7 @@ const GithubGraph = () => {
           }}
           theme={{
             light: ['#e5e5e5', '#a3a3a3', '#737373', '#404040', '#171717'],
-            dark: ['#262338', '#3f3a5c', '#5d5685', '#8f84b8', '#cec0e8'],
+            dark: ['#1c1c1c', '#3f3a5c', '#5d5685', '#8f84b8', '#cec0e8'],
           }}
           blockSize={12}
           blockMargin={4}
