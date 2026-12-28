@@ -265,6 +265,12 @@ const GithubGraph = ({ highlight }: GithubGraphProps) => {
         <div className="min-h-[180px]" aria-hidden="true" />
       ) : (
         <>
+          <p
+            className="mb-1 text-center font-mono text-[10px] uppercase tracking-[0.2em] text-gray-600 md:hidden"
+            aria-hidden="true"
+          >
+            ← Swipe months →
+          </p>
           <div
             ref={scrollRef}
             role="region"

@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform, type P
 import { playClick } from '@/hooks/useSoundEffects';
 import type { Project } from '@/data/projects';
 import { LatestWorkLabel, ProjectLinkButtons, ProjectTags } from './ProjectParts';
+import ProjectActivityPreview from './ProjectActivityPreview';
 import { getSwipeDirection } from './swipe';
 
 type Direction = 'next' | 'prev';
@@ -161,21 +162,40 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
   const reducedMotion = useReducedMotion() ?? false;
   const throwRef = useRef<((dir: Direction) => Promise<void>) | null>(null);
   const busy = useRef(false);
+  const deckRef = useRef<HTMLDivElement>(null);
   const onProjectHoverRef = useRef(onProjectHover);
+  const [inView, setInView] = useState(true);
 
   useEffect(() => {
     onProjectHoverRef.current = onProjectHover;
   }, [onProjectHover]);
 
-  // No hover on phones, so the active card drives the graph highlight instead.
-  const reportsHighlight = onProjectHover != null;
+  const canReportHighlight = onProjectHover != null;
+
+  // Stop highlighting once the deck has mostly scrolled away, so the full
+  // Activity graph below returns to its normal state.
+  useEffect(() => {
+    if (!canReportHighlight) return;
+    const deck = deckRef.current;
+    if (!deck || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.5),
+      { threshold: [0, 0.5, 1] }
+    );
+    observer.observe(deck);
+    return () => observer.disconnect();
+  }, [canReportHighlight]);
+
+  // No hover on phones, so the visible deck's active card drives the highlight.
+  const reportsHighlight = canReportHighlight && inView;
   useEffect(() => {
     if (!reportsHighlight) return;
     const project = projects[active];
     if (project) onProjectHoverRef.current?.(project.id);
   }, [active, projects, reportsHighlight]);
 
-  // Clear the deck's highlight when the desktop layout takes over or it unmounts.
+  // Clear the deck's highlight when it scrolls away, the desktop layout takes over, or it unmounts.
   useEffect(() => {
     if (!reportsHighlight) return;
     return () => onProjectHoverRef.current?.(null);
@@ -217,6 +237,7 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
 
   return (
     <div
+      ref={deckRef}
       role="region"
       aria-roledescription="carousel"
       aria-label="Projects"
@@ -266,6 +287,10 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
           {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {projects[active].title}
         </span>
         <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/50">← Swipe →</span>
+      </div>
+
+      <div className="mt-4">
+        <ProjectActivityPreview project={projects[active]} />
       </div>
     </div>
   );

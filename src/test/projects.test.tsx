@@ -197,6 +197,62 @@ describe('ProjectDeck (phone)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show Android Based Home Server' }));
     expect(onProjectHover).toHaveBeenLastCalledWith('android-home-server');
   });
+
+  it('shows a compact activity preview that follows the active card', () => {
+    withRouter(<ProjectDeck projects={PROJECTS} />);
+    const previewDates = () =>
+      [...document.querySelectorAll('[data-testid="project-activity-preview"] [data-match="true"]')].map(
+        (cell) => cell.getAttribute('data-date')
+      );
+
+    expect(previewDates()).toEqual(PROJECTS[0].contributionDates);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Shehri AI' }));
+    expect(previewDates()).toEqual(PROJECTS[1].contributionDates);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show Android Based Home Server' }));
+    expect(previewDates()).toEqual([]);
+  });
+
+  it('clears the highlight when the deck scrolls out of view and restores it on return', () => {
+    const callbacks: IntersectionObserverCallback[] = [];
+    class MockIntersectionObserver {
+      root = null;
+      rootMargin = '';
+      thresholds: number[] = [];
+      constructor(callback: IntersectionObserverCallback) {
+        callbacks.push(callback);
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    try {
+      const onProjectHover = vi.fn();
+      withRouter(<ProjectDeck projects={PROJECTS} onProjectHover={onProjectHover} />);
+      expect(onProjectHover).toHaveBeenLastCalledWith('dux-agent-usage');
+
+      const notify = (ratio: number) => {
+        const entry = {
+          isIntersecting: ratio > 0,
+          intersectionRatio: ratio,
+        } as IntersectionObserverEntry;
+        act(() => callbacks[0]([entry], {} as IntersectionObserver));
+      };
+
+      notify(0.2);
+      expect(onProjectHover).toHaveBeenLastCalledWith(null);
+
+      notify(0.8);
+      expect(onProjectHover).toHaveBeenLastCalledWith('dux-agent-usage');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('ProjectsSection (responsive project highlight)', () => {
