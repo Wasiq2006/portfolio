@@ -10,11 +10,13 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { SOCIAL_LINKS } from '@/data/constants';
+import XIcon from '@/components/icons/XIcon';
 import Magnetic from './Magnetic';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   github: Github,
   linkedin: Linkedin,
+  x: XIcon,
   instagram: InstagramIcon,
   blog: BookOpen,
   email: Mail,

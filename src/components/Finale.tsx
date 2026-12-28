@@ -4,10 +4,12 @@ import {
   Mail,
 } from 'lucide-react';
 import { PROFILE, SOCIAL_LINKS } from '@/data/constants';
+import XIcon from '@/components/icons/XIcon';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   github: Github,
   linkedin: Linkedin,
+  x: XIcon,
   email: Mail,
 };
 
@@ -24,7 +26,7 @@ const Finale = () => {
           </span>
         </h2>
 
-        <div className="grid grid-cols-3 gap-4 w-full place-items-center max-w-lg mx-auto">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 w-full place-items-center max-w-2xl mx-auto">
           {SOCIAL_LINKS.map((link) => {
             const Icon = ICON_MAP[link.id];
             if (!Icon) return null;

@@ -17,4 +17,12 @@ describe('Finale', () => {
 
     expect(document.getElementById('contact')).toBeInTheDocument();
   });
+
+  it('links to the X account', () => {
+    render(<Finale />);
+
+    const xLink = screen.getByRole('link', { name: 'X' });
+    expect(xLink).toHaveAttribute('href', 'https://x.com/wasiqmansoor_');
+    expect(xLink).toHaveAttribute('target', '_blank');
+  });
 });

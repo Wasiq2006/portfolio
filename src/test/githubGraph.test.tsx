@@ -1,19 +1,26 @@
 import { render, screen } from '@testing-library/react';
 import GithubGraph from '@/components/GithubGraph';
+import { formatActivityTooltip } from '@/lib/githubActivity';
 import ThemeProvider from '@/components/ThemeProvider';
 
 vi.mock('react-github-calendar', () => ({
   GitHubCalendar: ({
     renderBlock,
+    tooltips,
   }: {
     renderBlock?: (
       block: React.ReactElement<{ style?: React.CSSProperties }>,
       activity: { date: string }
     ) => React.ReactElement;
+    tooltips?: {
+      activity: { text: (activity: { count: number; date: string }) => string };
+    };
   }) => {
     const block = <rect data-testid="calendar-cell" data-level="2" style={{ fill: '#737373' }} />;
+    const tooltipText = tooltips?.activity.text({ count: 3, date: '2026-01-05' });
     return (
       <svg>
+        <desc data-testid="calendar-tooltip">{tooltipText}</desc>
         {renderBlock ? renderBlock(block, { date: '2026-01-05' }) : block}
       </svg>
     );
@@ -32,5 +39,23 @@ describe('GithubGraph', () => {
     const cell = screen.getByTestId('calendar-cell');
     expect(cell.style.getPropertyValue('--gh-delay')).toMatch(/^\d+ms$/);
     expect(cell).toHaveStyle({ fill: '#737373' });
+  });
+
+  it('shows the contribution count and date in the cell tooltip', () => {
+    render(
+      <ThemeProvider>
+        <GithubGraph />
+      </ThemeProvider>
+    );
+
+    expect(screen.getByTestId('calendar-tooltip')).toHaveTextContent(
+      '3 contributions on Jan 5, 2026'
+    );
+  });
+
+  it('uses singular wording for a single contribution', () => {
+    expect(formatActivityTooltip({ count: 1, date: '2026-01-05' })).toBe(
+      '1 contribution on Jan 5, 2026'
+    );
   });
 });

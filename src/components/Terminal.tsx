@@ -128,6 +128,7 @@ const Terminal = () => {
 
   const github = getSocialLink('github');
   const linkedin = getSocialLink('linkedin');
+  const x = getSocialLink('x');
 
   const getCommandResponse = useCallback(
     (cmd: string): React.ReactNode | null => {
@@ -235,13 +236,24 @@ const Terminal = () => {
                   {github.href.replace('https://', '')}
                 </a>
               </p>
+              <p>
+                X:{' '}
+                <a
+                  href={x.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-current hover:underline"
+                >
+                  {x.href.replace('https://', '')}
+                </a>
+              </p>
             </div>
           );
         default:
           return null;
       }
     },
-    [github, linkedin],
+    [github, linkedin, x],
   );
 
   const processQuery = useCallback(
@@ -269,7 +281,7 @@ const Terminal = () => {
       }
 
       // Contact
-      if (lower.match(/(contact|email|reach|hire|github|linkedin)/)) {
+      if (lower.match(/(contact|email|reach|hire|github|linkedin|twitter|x\.com)/)) {
         return getCommandResponse('contact');
       }
 

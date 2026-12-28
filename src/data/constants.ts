@@ -25,6 +25,11 @@ export const SOCIAL_LINKS = [
     href: 'https://www.linkedin.com/in/muhammad-wasiq-mansoor-35332927a',
   },
   {
+    id: 'x',
+    label: 'X',
+    href: 'https://x.com/wasiqmansoor_',
+  },
+  {
     id: 'email',
     label: 'Email',
     href: 'mailto:wasiqmansoor2006@gmail.com',

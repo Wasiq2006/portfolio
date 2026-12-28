@@ -1,14 +1,8 @@
 import { cloneElement } from 'react';
 import { GitHubCalendar } from 'react-github-calendar';
+import 'react-activity-calendar/tooltips.css';
 import { useTheme } from '@/hooks/useTheme';
-
-/** Stagger the hover ripple across the calendar grid (~0–500ms). */
-const cellDelay = (date: string) => {
-  const epochDay = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
-  const dayOfWeek = new Date(`${date}T00:00:00Z`).getUTCDay();
-  const week = Math.floor(epochDay / 7) % 53;
-  return `${week * 9 + dayOfWeek * 4}ms`;
-};
+import { cellDelay, formatActivityTooltip } from '@/lib/githubActivity';
 
 const GithubGraph = () => {
   const { theme } = useTheme();
@@ -29,11 +23,16 @@ const GithubGraph = () => {
           }}
           theme={{
             light: ['#e5e5e5', '#a3a3a3', '#737373', '#404040', '#171717'],
-            dark: ['#232838', '#3d4560', '#636d8f', '#a3abc7', '#eef0f7'],
+            dark: ['#262338', '#3f3a5c', '#5d5685', '#8f84b8', '#cec0e8'],
           }}
           blockSize={12}
           blockMargin={4}
           fontSize={12}
+          tooltips={{
+            activity: {
+              text: formatActivityTooltip,
+            },
+          }}
           renderBlock={(block, activity) =>
             cloneElement(block, {
               style: {
