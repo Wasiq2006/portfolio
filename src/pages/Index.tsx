@@ -5,6 +5,7 @@ import ExperienceSection from '@/components/ExperienceSection';
 import EducationSection from '@/components/EducationSection';
 import SkillsSection from '@/components/SkillsSection';
 import ProjectsSection from '@/components/ProjectsSection';
+import GithubActivity from '@/components/GithubActivity';
 import BlogSection from '@/components/BlogSection';
 
 import ScrollToTop from '@/components/ScrollToTop';
@@ -24,6 +25,9 @@ const Index = () => {
         <HeroSection />
         <AboutSection />
         <ProjectsSection />
+        <div className="max-w-6xl mx-auto px-6 pb-14 md:pb-20">
+          <GithubActivity />
+        </div>
         <ExperienceSection />
         <EducationSection />
         <BlogSection />
