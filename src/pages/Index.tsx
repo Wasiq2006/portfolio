@@ -9,11 +9,7 @@ import ProjectsSection from '@/components/ProjectsSection';
 import GithubActivity from '@/components/GithubActivity';
 import BlogSection from '@/components/BlogSection';
 import { PROJECTS } from '@/data/projects';
-import {
-  formatActivityDate,
-  isWithinActivityRange,
-  type ActivityHighlight,
-} from '@/lib/githubActivity';
+import { formatActivityDate, type ActivityHighlight } from '@/lib/githubActivity';
 
 import ScrollToTop from '@/components/ScrollToTop';
 import Terminal from '@/components/Terminal';
@@ -39,8 +35,6 @@ const Index = () => {
         label: project.title,
       };
     }
-    // Older write-ups fall outside the rolling year the graph displays.
-    if (!isWithinActivityRange(highlightSource.date)) return undefined;
     return {
       kind: 'writing',
       dates: [highlightSource.date],

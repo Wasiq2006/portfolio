@@ -240,6 +240,30 @@ html.theme-switching *::after {
     }
   }
 
+  /* GitHub graph: let the Activity wrapper own horizontal scrolling across years. */
+  .github-graph {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.35) transparent;
+  }
+
+  .github-graph::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .github-graph::-webkit-scrollbar-thumb {
+    background: hsl(var(--foreground) / 0.35);
+  }
+
+  .github-graph .react-activity-calendar {
+    width: max-content !important;
+    max-width: none !important;
+  }
+
+  .github-graph .react-activity-calendar__scroll-container {
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
   /* GitHub graph: active cells ripple into GitHub green on hover. */
   .github-graph rect[data-level] {
     transform-box: fill-box;
@@ -247,7 +271,7 @@ html.theme-switching *::after {
     transition: fill 220ms ease, opacity 180ms ease;
   }
 
-  .github-graph .react-activity-calendar__legend-colors rect {
+  .activity-footer .react-activity-calendar__legend-colors rect {
     transition: fill 220ms ease;
   }
 
@@ -296,35 +320,35 @@ html.theme-switching *::after {
       fill: #39d353;
     }
 
-    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
       fill: #9be9a8;
     }
 
-    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
       fill: #40c463;
     }
 
-    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
       fill: #30a14e;
     }
 
-    .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
       fill: #216e39;
     }
 
-    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
       fill: #0e4429;
     }
 
-    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
       fill: #006d32;
     }
 
-    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
       fill: #26a641;
     }
 
-    html.midnight-indigo .github-graph:hover .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
       fill: #39d353;
     }
 

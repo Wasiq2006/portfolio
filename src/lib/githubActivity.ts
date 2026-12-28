@@ -32,10 +32,92 @@ export interface ActivityHighlight {
   label: string;
 }
 
-const ACTIVITY_RANGE_MS = 371 * 86_400_000;
+export interface ActivityDay {
+  date: string;
+  count: number;
+  level: number;
+}
 
-/** Whether a date falls inside the rolling year shown by the contribution graph. */
-export const isWithinActivityRange = (date: string, now = Date.now()) => {
-  const time = Date.parse(`${date}T00:00:00Z`);
-  return Number.isFinite(time) && time <= now + 86_400_000 && now - time <= ACTIVITY_RANGE_MS;
+export interface ActivityYearSummary {
+  year: number;
+  activities: ActivityDay[];
+  total: number;
+}
+
+export const ACTIVITY_USERNAME = 'Wasiq2006';
+export const GITHUB_PROFILE_URL = `https://github.com/${ACTIVITY_USERNAME}`;
+export const ACTIVITY_API_URL = `https://github-contributions-api.jogruber.de/v4/${ACTIVITY_USERNAME}?y=all`;
+
+/** Matches the ActivityCalendar props: 12px blocks with a 4px gap. */
+export const ACTIVITY_BLOCK_STEP = 16;
+
+const DAY_MS = 86_400_000;
+
+export const sortActivities = (activities: ActivityDay[]) =>
+  [...activities].sort((a, b) => a.date.localeCompare(b.date));
+
+/** Group a continuous activity list into calendar years for totals and navigation. */
+export const groupActivitiesByYear = (
+  activities: ActivityDay[],
+  totals: Record<string, number> = {}
+): ActivityYearSummary[] => {
+  const byYear = new Map<number, ActivityDay[]>();
+  for (const activity of sortActivities(activities)) {
+    const year = Number(activity.date.slice(0, 4));
+    const list = byYear.get(year);
+    if (list) {
+      list.push(activity);
+    } else {
+      byYear.set(year, [activity]);
+    }
+  }
+  return [...byYear.entries()]
+    .sort(([a], [b]) => a - b)
+    .map(([year, yearActivities]) => ({
+      year,
+      activities: yearActivities,
+      total:
+        totals[String(year)] ??
+        yearActivities.reduce((sum, activity) => sum + activity.count, 0),
+    }));
+};
+
+const calendarStartDate = (firstDate: string) => {
+  const start = new Date(`${firstDate}T00:00:00Z`);
+  if (Number.isNaN(start.getTime())) return start;
+  // ActivityCalendar pads the first partial week back to Sunday (weekStart = 0).
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+  return start;
+};
+
+/** Determine the year at the center of the visible graph viewport. */
+export const getActivityYearAtScroll = (
+  scrollLeft: number,
+  viewportWidth: number,
+  firstDate: string,
+  blockStep = ACTIVITY_BLOCK_STEP
+): number | null => {
+  if (viewportWidth <= 0) return null;
+  const start = calendarStartDate(firstDate);
+  if (Number.isNaN(start.getTime())) return null;
+
+  const centerX = Math.max(0, scrollLeft + viewportWidth / 2);
+  const weekIndex = Math.floor(centerX / blockStep);
+  // Use the middle of the week so the year flips when months cross the center.
+  const center = new Date(start.getTime() + (weekIndex * 7 + 3) * DAY_MS);
+  return center.getUTCFullYear();
+};
+
+/** Scroll offset that brings a year's first week to the left edge (clamped). */
+export const activityYearScrollLeft = (
+  year: number,
+  firstDate: string,
+  blockStep = ACTIVITY_BLOCK_STEP,
+  maxScroll = Number.POSITIVE_INFINITY
+) => {
+  const start = calendarStartDate(firstDate);
+  if (Number.isNaN(start.getTime())) return 0;
+  const days = Math.max(0, Math.round((Date.UTC(year, 0, 1) - start.getTime()) / DAY_MS));
+  const left = Math.floor(days / 7) * blockStep;
+  return Math.min(left, Math.max(0, maxScroll));
 };
