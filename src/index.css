@@ -334,21 +334,37 @@ html.theme-switching *::after {
     }
   }
 
-  /* Project hover: dim unrelated days and pop the days contributed to that project. */
-  .github-graph[data-project-active='true'] rect[data-level]:not([data-project-match='true']) {
+  /* Project/write-up hover: dim unrelated days and pop the matching date cells. */
+  .github-graph[data-highlight-active='true'] rect[data-level]:not([data-highlight-match='true']) {
     opacity: 0.16;
   }
 
-  .github-graph[data-project-active='true'] rect[data-project-match='true'] {
-    fill: hsl(var(--foreground));
+  .github-graph[data-highlight-active='true'] rect[data-highlight-match='true'] {
     opacity: 1;
     animation: github-cell-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
     animation-delay: var(--gh-delay, 0ms);
   }
 
+  /* Project contributions light up GitHub green; write-ups light up amber. */
+  .github-graph[data-highlight-kind='project'] rect[data-highlight-match='true'] {
+    fill: #2da44e;
+  }
+
+  html.midnight-indigo .github-graph[data-highlight-kind='project'] rect[data-highlight-match='true'] {
+    fill: #39d353;
+  }
+
+  .github-graph[data-highlight-kind='writing'] rect[data-highlight-match='true'] {
+    fill: #d97706;
+  }
+
+  html.midnight-indigo .github-graph[data-highlight-kind='writing'] rect[data-highlight-match='true'] {
+    fill: #fbbf24;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .github-graph:hover rect[data-level],
-    .github-graph[data-project-active='true'] rect[data-project-match='true'] {
+    .github-graph[data-highlight-active='true'] rect[data-highlight-match='true'] {
       animation: none;
     }
   }

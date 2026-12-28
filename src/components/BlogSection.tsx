@@ -17,7 +17,11 @@ interface BlogPost {
   content: string;
 }
 
-const BlogSection = () => {
+interface BlogSectionProps {
+  onPostHover?: (publishedAt: string | null) => void;
+}
+
+const BlogSection = ({ onPostHover }: BlogSectionProps) => {
   const navigate = useNavigate();
   const posts: BlogPost[] = blogsData.blogs;
 
@@ -36,8 +40,8 @@ const BlogSection = () => {
                 <article
                   className="group relative border-4 border-foreground bg-card p-6 flex flex-col justify-between transition-all duration-300 hover:-translate-x-1 hover:-translate-y-1 rounded-none h-full touch-pan-x touch-pan-y"
                   style={{ boxShadow: '8px 8px 0px 0px transparent', touchAction: 'pan-x pan-y' }}
-                  onMouseEnter={(e) => { playHover(); (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px currentColor'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px transparent'; }}
+                  onMouseEnter={(e) => { playHover(); onPostHover?.(post.publishedAt); (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px currentColor'; }}
+                  onMouseLeave={(e) => { onPostHover?.(null); (e.currentTarget as HTMLElement).style.boxShadow = '8px 8px 0px 0px transparent'; }}
                 >
                   <div>
                     <div className="flex items-center gap-2 mb-3">
@@ -73,6 +77,8 @@ const BlogSection = () => {
                       style={{ boxShadow: '4px 4px 0px 0px currentColor' }}
                       onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = 'none'; }}
                       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.boxShadow = '4px 4px 0px 0px currentColor'; }}
+                      onFocus={() => onPostHover?.(post.publishedAt)}
+                      onBlur={() => onPostHover?.(null)}
                     >
                       Read Full Blog
                     </button>

@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import GithubGraph from '@/components/GithubGraph';
-import { formatActivityTooltip } from '@/lib/githubActivity';
+import { formatActivityTooltip, isWithinActivityRange } from '@/lib/githubActivity';
 import ThemeProvider from '@/components/ThemeProvider';
 
 vi.mock('react-github-calendar', () => ({
@@ -29,13 +29,14 @@ vi.mock('react-github-calendar', () => ({
 }));
 
 describe('GithubGraph', () => {
-  it('marks the graph for hover effects and staggers cell animation delays', () => {
+  it('labels the graph as Activity and staggers cell animation delays', () => {
     const { container } = render(
       <ThemeProvider>
         <GithubGraph />
       </ThemeProvider>
     );
 
+    expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('Activity_');
     expect(container.querySelector('.github-graph')).not.toBeNull();
     const cell = screen.getByTestId('calendar-cell');
     expect(cell.style.getPropertyValue('--gh-delay')).toMatch(/^\d+ms$/);
@@ -60,35 +61,57 @@ describe('GithubGraph', () => {
     );
   });
 
-  it('highlights cells for the hovered project and dims the rest', () => {
+  it('checks whether a write-up date falls inside the graph year', () => {
+    const now = Date.parse('2026-12-29T00:00:00Z');
+
+    expect(isWithinActivityRange('2026-08-18', now)).toBe(true);
+    expect(isWithinActivityRange('2024-03-23', now)).toBe(false);
+  });
+
+  it('highlights cells for the hovered project in green and dims the rest', () => {
     const { container } = render(
       <ThemeProvider>
         <GithubGraph
-          highlightedDates={['2026-01-05']}
-          highlightedProjectTitle="ZabCal"
+          highlight={{ kind: 'project', dates: ['2026-01-05'], label: 'ZabCal' }}
+        />
+      </ThemeProvider>
+    );
+
+    const graph = container.querySelector('.github-graph');
+    expect(graph).toHaveAttribute('data-highlight-active', 'true');
+    expect(graph).toHaveAttribute('data-highlight-kind', 'project');
+    expect(screen.getByTestId('calendar-cell')).toHaveAttribute('data-highlight-match', 'true');
+    expect(screen.getByText('// ZabCal contributions')).toBeInTheDocument();
+  });
+
+  it('highlights the write-up date with its own kind and caption', () => {
+    const { container } = render(
+      <ThemeProvider>
+        <GithubGraph
+          highlight={{ kind: 'writing', dates: ['2026-01-05'], label: 'Jan 5, 2026' }}
+        />
+      </ThemeProvider>
+    );
+
+    const graph = container.querySelector('.github-graph');
+    expect(graph).toHaveAttribute('data-highlight-kind', 'writing');
+    expect(screen.getByTestId('calendar-cell')).toHaveAttribute('data-highlight-match', 'true');
+    expect(screen.getByText('// write-up · Jan 5, 2026')).toBeInTheDocument();
+  });
+
+  it('leaves cells unmarked for dates outside the highlighted range', () => {
+    const { container } = render(
+      <ThemeProvider>
+        <GithubGraph
+          highlight={{ kind: 'project', dates: ['2026-02-02'], label: 'ZabCal' }}
         />
       </ThemeProvider>
     );
 
     expect(container.querySelector('.github-graph')).toHaveAttribute(
-      'data-project-active',
+      'data-highlight-active',
       'true'
     );
-    expect(screen.getByTestId('calendar-cell')).toHaveAttribute('data-project-match', 'true');
-    expect(screen.getByText('// ZabCal contributions')).toBeInTheDocument();
-  });
-
-  it('leaves cells unmarked for dates outside the hovered project', () => {
-    const { container } = render(
-      <ThemeProvider>
-        <GithubGraph highlightedDates={['2026-02-02']} highlightedProjectTitle="ZabCal" />
-      </ThemeProvider>
-    );
-
-    expect(container.querySelector('.github-graph')).toHaveAttribute(
-      'data-project-active',
-      'true'
-    );
-    expect(screen.getByTestId('calendar-cell')).not.toHaveAttribute('data-project-match');
+    expect(screen.getByTestId('calendar-cell')).not.toHaveAttribute('data-highlight-match');
   });
 });

@@ -6,7 +6,7 @@ export const cellDelay = (date: string) => {
   return `${week * 9 + dayOfWeek * 4}ms`;
 };
 
-const formatActivityDate = (date: string) => {
+export const formatActivityDate = (date: string) => {
   const [year, month, day] = date.split('-').map(Number);
   return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('en-US', {
     month: 'short',
@@ -19,4 +19,22 @@ const formatActivityDate = (date: string) => {
 export const formatActivityTooltip = (activity: { count: number; date: string }) => {
   const contribution = activity.count === 1 ? 'contribution' : 'contributions';
   return `${activity.count} ${contribution} on ${formatActivityDate(activity.date)}`;
+};
+
+export type ActivityHighlightKind = 'project' | 'writing';
+
+export interface ActivityHighlight {
+  kind: ActivityHighlightKind;
+  /** Dates (YYYY-MM-DD) whose cells should light up. */
+  dates: string[];
+  /** Project title or formatted write-up date shown in the caption. */
+  label: string;
+}
+
+const ACTIVITY_RANGE_MS = 371 * 86_400_000;
+
+/** Whether a date falls inside the rolling year shown by the contribution graph. */
+export const isWithinActivityRange = (date: string, now = Date.now()) => {
+  const time = Date.parse(`${date}T00:00:00Z`);
+  return Number.isFinite(time) && time <= now + 86_400_000 && now - time <= ACTIVITY_RANGE_MS;
 };

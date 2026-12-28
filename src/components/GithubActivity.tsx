@@ -1,14 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { ActivityHighlight } from '@/lib/githubActivity';
 
 const GithubGraph = lazy(() => import('./GithubGraph'));
 
 interface GithubActivityProps {
-  highlightedDates?: string[];
-  highlightedProjectTitle?: string;
+  highlight?: ActivityHighlight;
 }
 
 /** Delay the calendar chunk and its network request until it is near the viewport. */
-const GithubActivity = ({ highlightedDates, highlightedProjectTitle }: GithubActivityProps) => {
+const GithubActivity = ({ highlight }: GithubActivityProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [show, setShow] = useState(false);
 
@@ -36,10 +36,7 @@ const GithubActivity = ({ highlightedDates, highlightedProjectTitle }: GithubAct
     <div ref={ref}>
       {show ? (
         <Suspense fallback={<div className="border-4 border-foreground p-4 bg-card min-h-[180px]" aria-hidden="true" />}>
-          <GithubGraph
-            highlightedDates={highlightedDates}
-            highlightedProjectTitle={highlightedProjectTitle}
-          />
+          <GithubGraph highlight={highlight} />
         </Suspense>
       ) : (
         <div className="border-4 border-foreground p-4 bg-card min-h-[180px]" aria-hidden="true" />

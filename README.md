@@ -44,7 +44,7 @@ The dev server runs at **http://localhost:8080**.
 - Separate Experience and Education sections
 - Writing with a small built-in markdown renderer and per-post static HTML for link previews
 - Interactive terminal (Ctrl/Cmd+K) with commands, history, themes and a number game
-- GitHub contribution graph with per-project hover highlights, tech stack and a Let's Connect contact footer
+- Contribution graph with green project hover highlights and amber write-up highlights, tech stack and a Let's Connect contact footer
 - Synthesized Web Audio sound effects with a mute toggle
 - Konami-code easter egg
 - SPA fallback on Vercel so unknown routes render the styled 404 page
