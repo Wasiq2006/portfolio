@@ -76,7 +76,7 @@ npm run type-check   # tsc --noEmit
 
 - `HeroSection.tsx` matrix rain uses `requestAnimationFrame`, respects `prefers-reduced-motion`, and pauses while off-screen or the tab is hidden; always cancel the loop in the effect cleanup.
 - `Terminal.tsx` registers a global Ctrl/Cmd+K listener; commands are `case` branches in its command handler.
-- `ContactSection.tsx` posts JSON to FormSubmit.co's AJAX endpoint for `PROFILE.email`. The first live submission triggers an activation email to the owner; if sending fails, the form shows a `mailto:` fallback.
+- `Finale.tsx` is the footer and the only contact section (`id="contact"`: the navbar Contact link points here). Its "Let's Connect" heading sits above the social links; there is no separate contact form section.
 - `GithubGraph.tsx` shows the `Wasiq2006` GitHub calendar.
 - `SmoothScroll.tsx` runs Lenis and starts after the `loading-animation-complete` event from `LoadingPage`. It also intercepts in-page `#hash` links so they scroll through Lenis. Use `scrollToTarget()` from `src/lib/scroll.ts` for programmatic scrolling instead of `window.scrollTo`.
 - The resume button stays clickable and displays "Resume not available"; `public/resume.pdf` is removed until a new resume is ready.

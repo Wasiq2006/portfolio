@@ -97,7 +97,8 @@
 
   /* Keep anchor targets clear of the fixed navbar. */
   section[id],
-  main[id] {
+  main[id],
+  footer[id] {
     scroll-margin-top: 4.5rem;
   }
 
@@ -239,15 +240,6 @@ html.theme-switching *::after {
     }
   }
 
-  @keyframes marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
-    }
-  }
-
   @keyframes spin {
     from {
       transform: rotate(0deg);
@@ -265,14 +257,6 @@ html.theme-switching *::after {
 
   .easter-egg-gold svg {
     animation: spin 2s linear infinite;
-  }
-
-  .animate-marquee {
-    animation: marquee 60s linear infinite;
-  }
-
-  .animate-marquee-reverse {
-    animation: marquee 60s linear infinite reverse;
   }
 
   .scrollbar-hide::-webkit-scrollbar {

@@ -6,7 +6,6 @@ import EducationSection from '@/components/EducationSection';
 import SkillsSection from '@/components/SkillsSection';
 import ProjectsSection from '@/components/ProjectsSection';
 import BlogSection from '@/components/BlogSection';
-import ContactSection from '@/components/ContactSection';
 
 import ScrollToTop from '@/components/ScrollToTop';
 import Terminal from '@/components/Terminal';
@@ -29,7 +28,6 @@ const Index = () => {
         <EducationSection />
         <BlogSection />
         <SkillsSection />
-        <ContactSection />
         <Finale />
       </main>
     </div>

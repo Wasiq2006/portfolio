@@ -14,46 +14,15 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
 const Finale = () => {
   const currentYear = new Date().getFullYear();
 
-  const marqueeTags = [
-    `${PROFILE.shortName} 🚀`,
-    'Cyber Security & Artificial Intelligence | Linux Admin',
-    'Building secure infrastructure & threat prevention systems 🔒',
-    'Securing systems, automating workflows, solving critical vulnerabilities',
-  ];
-
   return (
-    <footer className="relative w-full bg-background border-t-8 border-foreground pt-20 overflow-hidden">
-      {/* Marquee */}
-      <div className="absolute top-0 left-0 w-full py-4 bg-foreground overflow-hidden flex whitespace-nowrap">
-        <div className="animate-marquee motion-reduce:animate-none flex items-center shrink-0">
-          {[...Array(10)].map((_, i) => (
-            <div key={i} className="flex items-center">
-              {marqueeTags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-background font-mono text-xs uppercase tracking-[0.3em] mx-10"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-
+    <footer id="contact" className="relative w-full bg-background border-t-8 border-foreground overflow-hidden">
       <div className="max-w-6xl mx-auto px-6 py-20 flex flex-col items-center">
-        <div className="relative mb-20 text-center">
-          <h2 className="text-[12vw] md:text-[8vw] font-black uppercase leading-none tracking-tighter text-foreground/5 absolute -top-1/2 left-1/2 -translate-x-1/2 select-none pointer-events-none">
-            THANK YOU
-          </h2>
-          <p className="text-xl md:text-3xl font-black uppercase tracking-tight italic z-10 relative">
-            Let's build something{' '}
-            <span className="text-background bg-foreground px-4 py-1 not-italic rounded-none tracking-normal">
-              unforgettable
-            </span>{' '}
-            together.
-          </p>
-        </div>
+        <h2 className="mb-16 text-center text-3xl md:text-5xl font-black uppercase tracking-tight italic">
+          Let's{' '}
+          <span className="text-background bg-foreground px-4 py-1 not-italic rounded-none tracking-normal">
+            Connect
+          </span>
+        </h2>
 
         <div className="grid grid-cols-3 gap-4 w-full place-items-center max-w-lg mx-auto">
           {SOCIAL_LINKS.map((link) => {
