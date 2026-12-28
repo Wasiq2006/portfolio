@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { SOCIAL_LINKS } from '@/data/constants';
+import Magnetic from './Magnetic';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   github: Github,
@@ -235,28 +236,30 @@ const HeroSection = () => {
           })}
         </div>
 
-        {/* Resume button reports that the new resume is not ready yet. */}
+        {/* Resume button follows the pointer and reports that the new resume is not ready yet. */}
         <div className="mt-8 sm:mt-10 flex flex-col items-center">
-          <button
-            type="button"
-            aria-describedby={resumeNotice ? 'resume-not-available' : undefined}
-            onClick={() => {
-              playClick();
-              setResumeNotice(true);
-            }}
-            onMouseEnter={(e) => {
-              playHover();
-              (e.currentTarget as HTMLElement).style.boxShadow = 'none';
-            }}
-            className="group relative inline-flex items-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 border-2 border-foreground bg-foreground text-background text-xs sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] uppercase transition-all duration-300 hover:bg-card hover:text-foreground rounded-none"
-            style={{ boxShadow: '6px 6px 0px 0px currentColor' }}
-            onMouseLeave={(e) => {
-              (e.currentTarget as HTMLElement).style.boxShadow = '6px 6px 0px 0px currentColor';
-            }}
-          >
-            <span>Resume</span>
-            <span className="w-2 h-2 border-r-2 border-b-2 border-current rotate-45 -translate-y-[1px] group-hover:translate-y-[1px] transition-transform duration-300" />
-          </button>
+          <Magnetic strength={0.15}>
+            <button
+              type="button"
+              aria-describedby={resumeNotice ? 'resume-not-available' : undefined}
+              onClick={() => {
+                playClick();
+                setResumeNotice(true);
+              }}
+              onMouseEnter={(e) => {
+                playHover();
+                (e.currentTarget as HTMLElement).style.boxShadow = 'none';
+              }}
+              className="group relative inline-flex items-center gap-2 px-6 py-3.5 sm:px-8 sm:py-4 border-2 border-foreground bg-foreground text-background text-xs sm:text-sm font-bold tracking-[0.15em] sm:tracking-[0.2em] uppercase transition-all duration-300 hover:bg-card hover:text-foreground rounded-none"
+              style={{ boxShadow: '6px 6px 0px 0px currentColor' }}
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLElement).style.boxShadow = '6px 6px 0px 0px currentColor';
+              }}
+            >
+              <span>Download Resume</span>
+              <span className="w-2 h-2 border-r-2 border-b-2 border-current rotate-45 -translate-y-[1px] group-hover:translate-y-[1px] transition-transform duration-300" />
+            </button>
+          </Magnetic>
           <p
             id="resume-not-available"
             role="status"
