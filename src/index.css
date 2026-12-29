@@ -12,6 +12,7 @@
 
 @layer base {
   :root {
+    color-scheme: light;
     --background: 0 0% 96%;
     --foreground: 0 0% 5%;
 
@@ -48,6 +49,7 @@
 
   /* Dark Theme — monochrome palette: #0B0B0B base with charcoal/gray surfaces. */
   html.midnight-indigo {
+    color-scheme: dark;
     --background: 0 0% 4.3%;
     --foreground: 0 0% 96%;
 
