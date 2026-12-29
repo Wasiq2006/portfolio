@@ -28,15 +28,10 @@ const stackOrder = (active: number, total: number, peekPrev: boolean): number[] 
   return order;
 };
 
-/** Extra space under the active card for the peeking cards behind it. */
-const STACK_PEEK_SPACE = 32;
-
 interface DeckCardProps {
   project: Project;
   depth: number;
   reducedMotion: boolean;
-  stackHeight: number | null;
-  onTopHeight: (height: number) => void;
   onDragSide: (side: 'left' | 'right' | null) => void;
   onThrown: (dir: Direction) => void;
   registerThrow: (fn: ((dir: Direction) => Promise<void>) | null) => void;
@@ -46,8 +41,6 @@ const DeckCard = ({
   project,
   depth,
   reducedMotion,
-  stackHeight,
-  onTopHeight,
   onDragSide,
   onThrown,
   registerThrow,
@@ -56,49 +49,28 @@ const DeckCard = ({
   const x = useMotionValue(0);
   // Pivot from the bottom edge, like a card held between fingers.
   const rotate = useTransform(x, [-320, 0, 320], [-16, 0, 16]);
-  const fade = useMotionValue(1);
   const isTop = depth === 0;
-  const wasTop = useRef(isTop);
   const width = () => cardRef.current?.offsetWidth || 320;
 
-  // Shorter cards should not inherit the tallest card's height: report the active
-  // card's natural height so the stack (and the pager/preview below it) hugs it.
+  // Invalidate an outgoing swipe if a pager selection replaces this card.
+  const flight = useRef<ReturnType<typeof animate> | null>(null);
   useLayoutEffect(() => {
-    if (!isTop) return;
-    const card = cardRef.current;
-    if (!card) return;
-    const measure = () => onTopHeight(card.offsetHeight);
-    measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(card);
-    return () => observer.disconnect();
-  }, [isTop, onTopHeight, project.id]);
-
-  // A thrown card returns to the stack: reset its position (it's off-screen) and fade it in.
-  useEffect(() => {
-    if (wasTop.current && !isTop) {
-      x.set(0);
-      if (!reducedMotion) {
-        fade.set(0);
-        animate(fade, 1, { duration: 0.35, delay: 0.05 });
-      }
-    }
-    wasTop.current = isTop;
-  }, [isTop, reducedMotion, x, fade]);
-
-  // Behind cards must not be reachable by keyboard.
-  useEffect(() => {
     if (cardRef.current) cardRef.current.inert = !isTop;
-  }, [isTop]);
+    return () => {
+      flight.current?.stop();
+      flight.current = null;
+      x.jump(0);
+    };
+  }, [isTop, x]);
 
   const throwCard = useCallback(
     async (dir: Direction, velocity = 0) => {
+      if (!isTop || flight.current) return;
       if (!reducedMotion) {
         // Next flies off to the right, previous to the left (matches the swipe direction).
         const target = (dir === 'next' ? 1 : -1) * width() * FLY_DISTANCE;
         // Carry the finger's release speed into the throw, so it feels continuous.
-        await animate(x, target, {
+        const animation = animate(x, target, {
           type: 'spring',
           velocity,
           stiffness: 260,
@@ -106,10 +78,14 @@ const DeckCard = ({
           restDelta: 40,
           restSpeed: 400,
         });
+        flight.current = animation;
+        await animation;
+        if (flight.current !== animation) return;
+        flight.current = null;
       }
       onThrown(dir);
     },
-    [reducedMotion, x, onThrown]
+    [isTop, reducedMotion, x, onThrown]
   );
 
   // Let the deck's arrow keys throw the top card the same way a swipe does.
@@ -121,16 +97,19 @@ const DeckCard = ({
 
   const handleDrag = () => {
     const v = x.get();
+    if (flight.current) return;
     onDragSide(v > PEEK_PREV_AT ? 'right' : v < -PEEK_PREV_AT ? 'left' : null);
   };
 
   const handleDragEnd = (_: unknown, info: PanInfo) => {
+    if (flight.current || !isTop) return;
     const result = getSwipeDirection(info.offset.x, info.velocity.x, width());
     if (result) {
       throwCard(result, info.velocity.x);
     } else {
       onDragSide(null);
-      animate(x, 0, { ...settle, velocity: info.velocity.x });
+      if (reducedMotion) x.jump(0);
+      else animate(x, 0, { ...settle, velocity: info.velocity.x });
     }
   };
 
@@ -142,11 +121,10 @@ const DeckCard = ({
     // behind it are absolutely positioned and match that height.
     <motion.div
       className={`${
-        isTop ? 'relative' : 'absolute inset-x-0 top-0 transition-[height] duration-300 ease-out'
+        isTop ? 'relative' : 'absolute inset-x-0 top-0 bottom-8'
       }`}
       style={{
         zIndex: 50 - depth,
-        height: !isTop && stackHeight != null ? stackHeight : undefined,
       }}
       initial={false}
       animate={{
@@ -162,10 +140,13 @@ const DeckCard = ({
         ref={cardRef}
         drag={isTop ? 'x' : false}
         dragMomentum={false}
+        onPointerDownCapture={(event) => {
+          if (flight.current) event.stopPropagation();
+        }}
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
-        whileDrag={{ scale: 1.03 }}
-        style={{ x, rotate, opacity: fade, transformOrigin: '50% 100%', touchAction: 'pan-y' }}
+        whileDrag={reducedMotion ? undefined : { scale: 1.015 }}
+        style={{ x, rotate, transformOrigin: '50% 50%', touchAction: 'pan-y' }}
         className={`${
           isTop ? '' : 'h-full overflow-hidden after:absolute after:inset-x-0 after:bottom-0 after:h-12 after:bg-card'
         } relative border-2 border-foreground bg-card p-4 pb-5 flex flex-col gap-3 rounded-none select-none ${isTop ? 'cursor-grab active:cursor-grabbing' : ''}`}
@@ -197,12 +178,6 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
   const deckRef = useRef<HTMLDivElement>(null);
   const onProjectHoverRef = useRef(onProjectHover);
   const [inView, setInView] = useState(true);
-  const [stackHeight, setStackHeight] = useState<number | null>(null);
-
-  const handleTopHeight = useCallback((height: number) => {
-    setStackHeight((current) => (current === height ? current : height));
-  }, []);
-
   useEffect(() => {
     onProjectHoverRef.current = onProjectHover;
   }, [onProjectHover]);
@@ -282,13 +257,12 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
       onKeyDown={onKeyDown}
       className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-foreground"
     >
-      {/* The active card sets the stack height (smoothly animated) while the rest
+      {/* The active card sets the stack height while the rest
           peek out behind it. `isolate` keeps the cards' z-indexes local to the deck,
           so they can never draw over page-level layers like the mobile menu curtain. */}
       <div
         data-testid="project-deck-stack"
-        className="relative isolate pb-8 transition-[height] duration-300 ease-out"
-        style={stackHeight != null ? { height: stackHeight + STACK_PEEK_SPACE } : undefined}
+        className="relative isolate pb-8"
       >
         {projects.map((project, i) => (
           <DeckCard
@@ -296,8 +270,6 @@ const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
             project={project}
             depth={order.indexOf(i)}
             reducedMotion={reducedMotion}
-            stackHeight={stackHeight}
-            onTopHeight={handleTopHeight}
             onDragSide={onDragSide}
             onThrown={onThrown}
             registerThrow={registerThrow}
