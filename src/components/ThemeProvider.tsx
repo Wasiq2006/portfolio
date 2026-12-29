@@ -10,14 +10,24 @@ const REVEAL_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 const readSavedTheme = (): Theme => {
   try {
-    return localStorage.getItem(STORAGE_KEY) === 'midnight-indigo' ? 'midnight-indigo' : 'light';
+    // Dark is the default; only an explicit saved preference switches to light.
+    return localStorage.getItem(STORAGE_KEY) === 'light' ? 'light' : 'midnight-indigo';
   } catch {
-    return 'light';
+    return 'midnight-indigo';
   }
+};
+
+// Matches the inline pre-paint script and <meta name="theme-color"> in index.html.
+const THEME_COLORS: Record<Theme, string> = {
+  light: '#f5f5f5',
+  'midnight-indigo': '#0B0B0B',
 };
 
 const applyThemeClass = (theme: Theme) => {
   document.documentElement.classList.toggle('midnight-indigo', theme === 'midnight-indigo');
+  document
+    .querySelector('meta[name="theme-color"]')
+    ?.setAttribute('content', THEME_COLORS[theme]);
 };
 
 const prefersReducedMotion = () =>

@@ -1,4 +1,10 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/inter-latin-variable.woff2') format('woff2');
+}
 
 @tailwind base;
 @tailwind components;
@@ -36,54 +42,41 @@
 
     --radius: 0px;
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 20%;
-    --sidebar-primary: 0 0% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 95%;
-    --sidebar-accent-foreground: 0 0% 10%;
-    --sidebar-border: 0 0% 85%;
-    --sidebar-ring: 0 0% 50%;
+    /* RGB triplet of --foreground, for rgba(var(--foreground-rgb), alpha). */
+    --foreground-rgb: 13, 13, 13;
   }
 
-  /* Midnight Indigo Theme */
+  /* Dark Theme — monochrome palette: #0B0B0B base with charcoal/gray surfaces. */
   html.midnight-indigo {
-    --background: 225 22% 17%;
-    --foreground: 35 73% 94%;
+    --background: 0 0% 4.3%;
+    --foreground: 0 0% 96%;
 
-    --card: 225 22% 20%;
-    --card-foreground: 35 73% 94%;
+    --card: 0 0% 10%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 225 22% 20%;
-    --popover-foreground: 35 73% 94%;
+    --popover: 0 0% 10%;
+    --popover-foreground: 0 0% 96%;
 
-    --primary: 35 73% 94%;
-    --primary-foreground: 225 22% 17%;
+    --primary: 0 0% 96%;
+    --primary-foreground: 0 0% 4.3%;
 
-    --secondary: 225 22% 25%;
-    --secondary-foreground: 35 73% 94%;
+    --secondary: 0 0% 11.4%;
+    --secondary-foreground: 0 0% 96%;
 
-    --muted: 225 22% 30%;
-    --muted-foreground: 35 73% 70%;
+    --muted: 0 0% 11.4%;
+    --muted-foreground: 0 0% 68%;
 
-    --accent: 35 60% 50%;
-    --accent-foreground: 225 22% 17%;
+    --accent: 0 0% 48%;
+    --accent-foreground: 0 0% 4.3%;
 
     --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 225 22% 17%;
+    --destructive-foreground: 0 0% 4.3%;
 
-    --border: 225 22% 30%;
-    --input: 225 22% 25%;
-    --ring: 35 73% 94%;
+    --border: 0 0% 31%;
+    --input: 0 0% 12%;
+    --ring: 0 0% 96%;
 
-    --sidebar-background: 225 22% 18%;
-    --sidebar-foreground: 35 73% 94%;
-    --sidebar-primary: 35 73% 94%;
-    --sidebar-primary-foreground: 225 22% 17%;
-    --sidebar-accent: 35 60% 50%;
-    --sidebar-accent-foreground: 225 22% 17%;
-    --sidebar-border: 225 22% 25%;
-    --sidebar-ring: 35 73% 94%;
+    --foreground-rgb: 245, 245, 245;
   }
 }
 
@@ -102,23 +95,14 @@
     background-attachment: fixed;
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    body {
-      cursor: none;
-    }
-    a,
-    button,
-    [role='button'],
-    input,
-    textarea,
-    select {
-      cursor: none !important;
-    }
+  /* Keep anchor targets clear of the fixed navbar. */
+  section[id],
+  main[id],
+  footer[id],
+  #activity {
+    scroll-margin-top: 4.5rem;
   }
 
-  html {
-    scroll-behavior: smooth;
-  }
 }
 
 @layer utilities {
@@ -128,7 +112,7 @@
 
   .section-title {
     @apply font-black tracking-tighter leading-none text-foreground;
-    font-size: clamp(2.25rem, 7vw, 5.5rem);
+    font-size: clamp(2rem, 5.5vw, 4rem);
   }
 
   .body-text {
@@ -140,57 +124,8 @@
     @apply uppercase text-xs tracking-[0.2em] text-foreground hover:text-foreground/70 font-medium transition-colors duration-300;
   }
 
-  /* Theme-aware hardcoded colors */
-  :is(body, .light-theme) {
-    --theme-white: #f5f5f0;
-    --theme-black: #0a0a0a;
-    --theme-border-color: #000000;
-  }
-
-  :is(html.midnight-indigo) {
-    --theme-white: hsl(var(--card));
-    --theme-black: hsl(var(--foreground));
-    --theme-border-color: hsl(225 22% 35%);
-  }
-
-  /* Override hardcoded color utilities */
-  .bg-white {
-    @apply !bg-card transition-colors duration-300;
-  }
-
-  .text-black {
-    @apply !text-foreground transition-colors duration-300;
-  }
-
   .text-white {
     @apply transition-colors duration-300;
-  }
-
-  .bg-black {
-    @apply !bg-primary transition-colors duration-300;
-  }
-
-  .border-black {
-    @apply !border-foreground/50 transition-colors duration-300;
-  }
-
-  /* Special case for borders that should be more prominent */
-  .border-4.border-black,
-  .border-3.border-black,
-  .border-2.border-black,
-  .border.border-black {
-    @apply !border-foreground transition-colors duration-300;
-  }
-
-  /* Text colors within dark backgrounds */
-  .bg-black .text-white,
-  .bg-primary .text-white {
-    @apply !text-primary-foreground;
-  }
-
-  /* Icon fill colors */
-  .fill-black {
-    @apply !fill-foreground transition-colors duration-300;
   }
 
   .fade-in {
@@ -243,86 +178,217 @@ html.theme-switching *::after {
   transition: none !important;
 }
 
-  /* Glitch Effect */
-  .glitch-text {
-    position: relative;
-    display: inline-block;
-  }
-
-  .glitch-text:hover::before,
-  .glitch-text:hover::after {
-    content: attr(data-text);
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: transparent;
-  }
-
-  .glitch-text:hover::before {
-    left: 2px;
-    text-shadow: -2px 0 #ff00c1;
-    clip: rect(44px, 450px, 56px, 0);
-    animation: glitch-anim 5s infinite linear alternate-reverse;
-  }
-
-  .glitch-text:hover::after {
-    left: -2px;
-    text-shadow:
-      -2px 0 #00fff9,
-      2px 2px #ff00c1;
-    animation: glitch-anim2 1s infinite linear alternate-reverse;
-  }
-
-  @keyframes glitch-anim {
+  @keyframes nav-dot-pop {
     0% {
-      clip: rect(31px, 9999px, 94px, 0);
+      transform: scale(1);
     }
-    20% {
-      clip: rect(62px, 9999px, 42px, 0);
+    35% {
+      transform: scale(1.7);
+    }
+    65% {
+      transform: scale(0.85);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  @keyframes nav-dot-blink {
+    0%,
+    100% {
+      opacity: 0.14;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.85;
+      transform: scale(1.25);
+    }
+  }
+
+  .nav-dot {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .nav-dot--unlit {
+    opacity: 0.14;
+  }
+
+  .nav-logo:hover .nav-dot--lit,
+  .nav-logo:focus-visible .nav-dot--lit {
+    animation: nav-dot-pop 560ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .nav-logo:hover .nav-dot--unlit,
+  .nav-logo:focus-visible .nav-dot--unlit {
+    animation: nav-dot-blink 720ms ease-in-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-logo:hover .nav-dot,
+    .nav-logo:focus-visible .nav-dot {
+      animation: none;
+    }
+  }
+
+  /* GitHub graph: let the Activity wrapper own horizontal scrolling across years. */
+  .github-graph {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--foreground) / 0.35) transparent;
+  }
+
+  .github-graph::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .github-graph::-webkit-scrollbar-thumb {
+    background: hsl(var(--foreground) / 0.35);
+  }
+
+  .github-graph .react-activity-calendar {
+    width: max-content !important;
+    max-width: none !important;
+  }
+
+  .github-graph .react-activity-calendar__scroll-container {
+    max-width: none !important;
+    overflow: visible !important;
+  }
+
+  /* GitHub graph: active cells ripple into GitHub green on hover. */
+  .github-graph rect[data-level] {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: fill 220ms ease, opacity 180ms ease;
+  }
+
+  .activity-footer .react-activity-calendar__legend-colors rect {
+    transition: fill 220ms ease;
+  }
+
+  @keyframes github-cell-pop {
+    0% {
+      transform: scale(1);
     }
     40% {
-      clip: rect(16px, 9999px, 78px, 0);
-    }
-    60% {
-      clip: rect(72px, 9999px, 13px, 0);
-    }
-    80% {
-      clip: rect(52px, 9999px, 49px, 0);
+      transform: scale(1.18);
     }
     100% {
-      clip: rect(22px, 9999px, 62px, 0);
+      transform: scale(1);
     }
   }
 
-  @keyframes glitch-anim2 {
-    0% {
-      clip: rect(65px, 9999px, 100px, 0);
+  @media (hover: hover) {
+    .github-graph:hover rect[data-level='1'] {
+      fill: #9be9a8;
     }
-    20% {
-      clip: rect(30px, 9999px, 45px, 0);
+
+    .github-graph:hover rect[data-level='2'] {
+      fill: #40c463;
     }
-    40% {
-      clip: rect(85px, 9999px, 15px, 0);
+
+    .github-graph:hover rect[data-level='3'] {
+      fill: #30a14e;
     }
-    60% {
-      clip: rect(10px, 9999px, 50px, 0);
+
+    .github-graph:hover rect[data-level='4'] {
+      fill: #216e39;
     }
-    80% {
-      clip: rect(40px, 9999px, 90px, 0);
+
+    html.midnight-indigo .github-graph:hover rect[data-level='1'] {
+      fill: #0e4429;
     }
-    100% {
-      clip: rect(15px, 9999px, 35px, 0);
+
+    html.midnight-indigo .github-graph:hover rect[data-level='2'] {
+      fill: #006d32;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='3'] {
+      fill: #26a641;
+    }
+
+    html.midnight-indigo .github-graph:hover rect[data-level='4'] {
+      fill: #39d353;
+    }
+
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
+      fill: #9be9a8;
+    }
+
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
+      fill: #40c463;
+    }
+
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
+      fill: #30a14e;
+    }
+
+    .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
+      fill: #216e39;
+    }
+
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(2) rect {
+      fill: #0e4429;
+    }
+
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(3) rect {
+      fill: #006d32;
+    }
+
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(4) rect {
+      fill: #26a641;
+    }
+
+    html.midnight-indigo .github-graph:hover ~ .activity-footer .react-activity-calendar__legend-colors svg:nth-of-type(5) rect {
+      fill: #39d353;
+    }
+
+    .github-graph:hover rect[data-level]:not([data-level='0']) {
+      transition-delay: var(--gh-delay, 0ms);
+      animation: github-cell-pop 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--gh-delay, 0ms);
     }
   }
 
-  @keyframes marquee {
-    0% {
-      transform: translateX(0);
-    }
-    100% {
-      transform: translateX(-50%);
+  /* Tapped cell: outline it so the selected day is obvious without hover. */
+  .github-graph rect[data-selected='true'] {
+    stroke: hsl(var(--foreground)) !important;
+    stroke-width: 2px;
+    paint-order: stroke;
+  }
+
+  /* Project/write-up hover: dim unrelated days and pop matching dates right away. */
+  .github-graph[data-highlight-active='true'] rect[data-level]:not([data-highlight-match='true']) {
+    opacity: 0.3;
+  }
+
+  .github-graph[data-highlight-active='true'] rect[data-highlight-match='true'] {
+    opacity: 1;
+    animation: github-cell-pop 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Project contributions light up GitHub green; write-ups light up amber. */
+  .github-graph[data-highlight-kind='project'] rect[data-highlight-match='true'] {
+    fill: #2da44e;
+  }
+
+  html.midnight-indigo .github-graph[data-highlight-kind='project'] rect[data-highlight-match='true'] {
+    fill: #39d353;
+  }
+
+  .github-graph[data-highlight-kind='writing'] rect[data-highlight-match='true'] {
+    fill: #d97706;
+  }
+
+  html.midnight-indigo .github-graph[data-highlight-kind='writing'] rect[data-highlight-match='true'] {
+    fill: #fbbf24;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .github-graph:hover rect[data-level]:not([data-level='0']),
+    .github-graph[data-highlight-active='true'] rect[data-highlight-match='true'] {
+      animation: none;
+      transition-delay: 0ms;
     }
   }
 
@@ -337,21 +403,12 @@ html.theme-switching *::after {
 
   .easter-egg-gold {
     --primary: 45 100% 50% !important;
-    --brand-green: 45 100% 50% !important;
     --foreground: 0 0% 0% !important;
     filter: sepia(0.5) contrast(1.2);
   }
 
   .easter-egg-gold svg {
     animation: spin 2s linear infinite;
-  }
-
-  .animate-marquee {
-    animation: marquee 60s linear infinite;
-  }
-
-  .animate-marquee-reverse {
-    animation: marquee 60s linear infinite reverse;
   }
 
   .scrollbar-hide::-webkit-scrollbar {
@@ -369,7 +426,8 @@ html.theme-switching *::after {
 }
 
 /* ========== EXPLICIT THEME-AWARE COLOR OVERRIDES ========== */
-/* These rules are outside @layer to ensure they apply correctly */
+/* Map the few hardcoded black/white utilities used in the markup onto theme
+   tokens. Kept outside @layer so they win over Tailwind's generated utilities. */
 
 /* Background colors */
 .bg-white {
@@ -469,4 +527,28 @@ html.lenis body {
 
 .preserve-3d {
   transform-style: preserve-3d;
+}
+
+/* Contribution graph tooltip (rendered in a portal outside .github-graph). */
+.react-activity-calendar__tooltip {
+  border: 2px solid hsl(var(--foreground));
+  border-radius: 0 !important;
+  font-family: 'Courier New', monospace;
+}
+
+/* On touch devices the Activity caption shows the tapped day instead of a hover tooltip. */
+@media (hover: none) and (pointer: coarse) {
+  .react-activity-calendar__tooltip {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .visitor-cursor {
+    animation: visitor-blink 950ms steps(1) 5;
+  }
+
+  @keyframes visitor-blink {
+    50% { opacity: 0; }
+  }
 }

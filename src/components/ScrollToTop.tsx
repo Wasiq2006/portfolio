@@ -1,24 +1,34 @@
 import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { playWhoosh } from '@/hooks/useSoundEffects';
+import { scrollToTarget } from '@/lib/scroll';
 
 const ScrollToTop = () => {
   const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    let raf = 0;
     const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const scrollTop = window.scrollY;
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
 
-      setProgress(scrollPercent);
-      setVisible(scrollTop > 400);
+        setProgress(scrollPercent);
+        setVisible(scrollTop > 400);
+      });
     };
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', handleScroll);
+    };
   }, []);
 
   // Circle configuration
@@ -33,9 +43,11 @@ const ScrollToTop = () => {
     <button
       onClick={() => {
         playWhoosh();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        scrollToTarget(0);
       }}
-      className={`fixed bottom-6 left-6 z-50 group transition-all duration-500 ease-out ${
+      tabIndex={visible ? 0 : -1}
+      aria-hidden={!visible}
+      className={`hidden lg:block fixed bottom-6 left-6 z-50 group transition-all duration-500 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground ${
         visible
           ? 'opacity-100 translate-y-0'
           : 'opacity-0 translate-y-8 pointer-events-none'

@@ -7,10 +7,14 @@ const SoundToggle = () => {
   const [isMuted, setIsMuted] = useState(false);
 
   useEffect(() => {
-    const saved = localStorage.getItem('site_muted');
-    if (saved === 'true') {
-      setIsMuted(true);
-      setMasterVolume(0);
+    try {
+      const saved = localStorage.getItem('site_muted');
+      if (saved === 'true') {
+        setIsMuted(true);
+        setMasterVolume(0);
+      }
+    } catch {
+      // Storage can be blocked (private mode); fall back to sound on.
     }
   }, [setMasterVolume]);
 
@@ -18,7 +22,11 @@ const SoundToggle = () => {
     const newMuted = !isMuted;
     setIsMuted(newMuted);
     setMasterVolume(newMuted ? 0 : 0.8);
-    localStorage.setItem('site_muted', String(newMuted));
+    try {
+      localStorage.setItem('site_muted', String(newMuted));
+    } catch {
+      // Storage can be blocked (private mode); the setting still applies this visit.
+    }
     if (!newMuted) {
       // Small feedback sound when unmuting
       setTimeout(() => playClick(), 50);

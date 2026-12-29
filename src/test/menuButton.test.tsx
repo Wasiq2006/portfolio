@@ -40,10 +40,11 @@ describe('MenuButton (mobile ω menu)', () => {
     expect(button).toHaveAccessibleName('Close navigation menu');
   });
 
-  it('looks as small as the sound box (27px) but keeps a 44px touch target', () => {
+  it('labels the 27px mark and keeps a 44px tall touch target', () => {
     render(<Harness />);
     const button = screen.getByRole('button');
-    expect(button).toHaveClass('w-11', 'h-11');
+    expect(button).toHaveClass('h-11');
+    expect(button).toHaveTextContent('MENU');
     expect(button.firstElementChild).toHaveClass('w-[27px]', 'h-[27px]');
   });
 });

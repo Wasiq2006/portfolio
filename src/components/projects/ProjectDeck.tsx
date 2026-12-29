@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type PanInfo } from 'framer-motion';
 import { playClick } from '@/hooks/useSoundEffects';
 import type { Project } from '@/data/projects';
-import { LatestWorkLabel, ProjectLinkButtons, ProjectTags } from './ProjectParts';
+import { LatestWorkLabel, ProjectOverview } from './ProjectParts';
 import { getSwipeDirection } from './swipe';
 
 type Direction = 'next' | 'prev';
@@ -28,16 +28,30 @@ const stackOrder = (active: number, total: number, peekPrev: boolean): number[] 
   return order;
 };
 
+/** Extra space under the active card for the peeking cards behind it. */
+const STACK_PEEK_SPACE = 32;
+
 interface DeckCardProps {
   project: Project;
   depth: number;
   reducedMotion: boolean;
+  stackHeight: number | null;
+  onTopHeight: (height: number) => void;
   onDragSide: (side: 'left' | 'right' | null) => void;
   onThrown: (dir: Direction) => void;
   registerThrow: (fn: ((dir: Direction) => Promise<void>) | null) => void;
 }
 
-const DeckCard = ({ project, depth, reducedMotion, onDragSide, onThrown, registerThrow }: DeckCardProps) => {
+const DeckCard = ({
+  project,
+  depth,
+  reducedMotion,
+  stackHeight,
+  onTopHeight,
+  onDragSide,
+  onThrown,
+  registerThrow,
+}: DeckCardProps) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const x = useMotionValue(0);
   // Pivot from the bottom edge, like a card held between fingers.
@@ -46,6 +60,20 @@ const DeckCard = ({ project, depth, reducedMotion, onDragSide, onThrown, registe
   const isTop = depth === 0;
   const wasTop = useRef(isTop);
   const width = () => cardRef.current?.offsetWidth || 320;
+
+  // Shorter cards should not inherit the tallest card's height: report the active
+  // card's natural height so the stack (and the pager/preview below it) hugs it.
+  useLayoutEffect(() => {
+    if (!isTop) return;
+    const card = cardRef.current;
+    if (!card) return;
+    const measure = () => onTopHeight(card.offsetHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(card);
+    return () => observer.disconnect();
+  }, [isTop, onTopHeight, project.id]);
 
   // A thrown card returns to the stack: reset its position (it's off-screen) and fade it in.
   useEffect(() => {
@@ -110,9 +138,16 @@ const DeckCard = ({ project, depth, reducedMotion, onDragSide, onThrown, registe
 
   return (
     // Outer layer: position in the stack. Inner layer: the drag.
+    // The active card is in normal flow and sets the stack height; the cards
+    // behind it are absolutely positioned and match that height.
     <motion.div
-      className="[grid-area:1/1]"
-      style={{ zIndex: 50 - depth }}
+      className={`${
+        isTop ? 'relative' : 'absolute inset-x-0 top-0 transition-[height] duration-300 ease-out'
+      }`}
+      style={{
+        zIndex: 50 - depth,
+        height: !isTop && stackHeight != null ? stackHeight : undefined,
+      }}
       initial={false}
       animate={{
         scale: 1 - depth * 0.05,
@@ -131,31 +166,77 @@ const DeckCard = ({ project, depth, reducedMotion, onDragSide, onThrown, registe
         onDragEnd={handleDragEnd}
         whileDrag={{ scale: 1.03 }}
         style={{ x, rotate, opacity: fade, transformOrigin: '50% 100%', touchAction: 'pan-y' }}
-        className={`relative h-full border-4 border-foreground bg-card p-6 flex flex-col gap-5 rounded-none select-none ${isTop ? 'cursor-grab active:cursor-grabbing' : ''}`}
+        className={`${
+          isTop ? '' : 'h-full overflow-hidden after:absolute after:inset-x-0 after:bottom-0 after:h-12 after:bg-card'
+        } relative border-2 border-foreground bg-card p-4 pb-5 flex flex-col gap-3 rounded-none select-none ${isTop ? 'cursor-grab active:cursor-grabbing' : ''}`}
       >
         {project.featured && <LatestWorkLabel className="absolute -top-3 -right-2 rotate-6" />}
-        <h3 className="text-2xl font-black tracking-tighter leading-none">{project.title}</h3>
-        <p className="body-text text-sm">{project.description}</p>
-        <ProjectTags tags={project.tags} />
-        <div className="mt-auto pt-4 border-t border-foreground/10">
-          <ProjectLinkButtons project={project} />
-        </div>
+        <h3 className="text-[1.375rem] font-black tracking-tight leading-tight">{project.title}</h3>
+        <ProjectOverview key={String(isTop)} project={project} />
       </motion.div>
     </motion.div>
   );
 };
 
+interface ProjectDeckProps {
+  projects: Project[];
+  onProjectHover?: (projectId: string | null) => void;
+}
+
 /**
  * Phone layout: a looping stack of cards. Swipe right for the next project,
  * left to go back. Also driven by the dots and the arrow keys.
  */
-const ProjectDeck = ({ projects }: { projects: Project[] }) => {
+const ProjectDeck = ({ projects, onProjectHover }: ProjectDeckProps) => {
   const total = projects.length;
   const [active, setActive] = useState(0);
   const [peekPrev, setPeekPrev] = useState(false);
   const reducedMotion = useReducedMotion() ?? false;
   const throwRef = useRef<((dir: Direction) => Promise<void>) | null>(null);
   const busy = useRef(false);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const onProjectHoverRef = useRef(onProjectHover);
+  const [inView, setInView] = useState(true);
+  const [stackHeight, setStackHeight] = useState<number | null>(null);
+
+  const handleTopHeight = useCallback((height: number) => {
+    setStackHeight((current) => (current === height ? current : height));
+  }, []);
+
+  useEffect(() => {
+    onProjectHoverRef.current = onProjectHover;
+  }, [onProjectHover]);
+
+  const canReportHighlight = onProjectHover != null;
+
+  // Stop highlighting once the deck has mostly scrolled away, so the full
+  // Activity graph below returns to its normal state.
+  useEffect(() => {
+    if (!canReportHighlight) return;
+    const deck = deckRef.current;
+    if (!deck || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting && entry.intersectionRatio >= 0.5),
+      { threshold: [0, 0.5, 1] }
+    );
+    observer.observe(deck);
+    return () => observer.disconnect();
+  }, [canReportHighlight]);
+
+  // No hover on phones, so the visible deck's active card drives the highlight.
+  const reportsHighlight = canReportHighlight && inView;
+  useEffect(() => {
+    if (!reportsHighlight) return;
+    const project = projects[active];
+    if (project) onProjectHoverRef.current?.(project.id);
+  }, [active, projects, reportsHighlight]);
+
+  // Clear the deck's highlight when it scrolls away, the desktop layout takes over, or it unmounts.
+  useEffect(() => {
+    if (!reportsHighlight) return;
+    return () => onProjectHoverRef.current?.(null);
+  }, [reportsHighlight]);
 
   const registerThrow = useCallback((fn: ((dir: Direction) => Promise<void>) | null) => {
     throwRef.current = fn;
@@ -193,6 +274,7 @@ const ProjectDeck = ({ projects }: { projects: Project[] }) => {
 
   return (
     <div
+      ref={deckRef}
       role="region"
       aria-roledescription="carousel"
       aria-label="Projects"
@@ -200,16 +282,22 @@ const ProjectDeck = ({ projects }: { projects: Project[] }) => {
       onKeyDown={onKeyDown}
       className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-foreground"
     >
-      {/* All cards share one grid cell, so the deck is as tall as the tallest card.
-          `isolate` keeps the cards' z-indexes local to the deck, so they can never
-          draw over page-level layers like the mobile menu curtain. */}
-      <div className="grid pb-8 isolate">
+      {/* The active card sets the stack height (smoothly animated) while the rest
+          peek out behind it. `isolate` keeps the cards' z-indexes local to the deck,
+          so they can never draw over page-level layers like the mobile menu curtain. */}
+      <div
+        data-testid="project-deck-stack"
+        className="relative isolate pb-8 transition-[height] duration-300 ease-out"
+        style={stackHeight != null ? { height: stackHeight + STACK_PEEK_SPACE } : undefined}
+      >
         {projects.map((project, i) => (
           <DeckCard
             key={project.id}
             project={project}
             depth={order.indexOf(i)}
             reducedMotion={reducedMotion}
+            stackHeight={stackHeight}
+            onTopHeight={handleTopHeight}
             onDragSide={onDragSide}
             onThrown={onThrown}
             registerThrow={registerThrow}
@@ -217,8 +305,8 @@ const ProjectDeck = ({ projects }: { projects: Project[] }) => {
         ))}
       </div>
 
-      <div className="flex flex-col items-center gap-2 mt-2">
-        <div className="flex gap-2">
+      <div className="flex flex-col items-center gap-1 mt-1">
+        <div className="flex justify-center max-w-full">
           {projects.map((project, i) => (
             <button
               key={project.id}
@@ -230,7 +318,7 @@ const ProjectDeck = ({ projects }: { projects: Project[] }) => {
               }}
               aria-label={`Show ${project.title}`}
               aria-current={i === active}
-              className="p-1.5 -m-1.5"
+              className="grid place-items-center h-11 w-11 shrink"
             >
               <span
                 className={`block w-2.5 h-2.5 border-2 border-foreground transition-colors ${i === active ? 'bg-foreground' : 'bg-transparent'}`}
@@ -238,10 +326,10 @@ const ProjectDeck = ({ projects }: { projects: Project[] }) => {
             </button>
           ))}
         </div>
-        <span className="font-mono text-[11px] font-bold" aria-live="polite">
+        <span className="font-mono text-xs font-bold text-center" aria-live="polite">
           {String(active + 1).padStart(2, '0')} / {String(total).padStart(2, '0')} · {projects[active].title}
         </span>
-        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/50">← Swipe →</span>
+        <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/70">← Swipe →</span>
       </div>
     </div>
   );

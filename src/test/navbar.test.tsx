@@ -23,6 +23,18 @@ const renderNav = () =>
 const menuButton = () => screen.getByRole('button', { name: /navigation menu/i });
 const menu = () => document.getElementById('mobile-nav-menu');
 
+describe('Navbar dot-matrix mark', () => {
+  it('shows the interactive dot-matrix mark as a link back to the top', () => {
+    renderNav();
+    const logo = screen.getByRole('link', { name: /back to top/i });
+    expect(logo).toHaveAttribute('href', '#about');
+    expect(logo).toHaveClass('nav-logo');
+    expect(logo.querySelector('.nav-mark')).not.toBeNull();
+    expect(logo.querySelectorAll('.nav-dot--lit').length).toBeGreaterThan(0);
+    expect(logo.querySelectorAll('.nav-dot--unlit').length).toBeGreaterThan(0);
+  });
+});
+
 describe('Navbar mobile menu (curtain)', () => {
   afterEach(() => {
     document.documentElement.style.overflow = '';
@@ -38,6 +50,7 @@ describe('Navbar mobile menu (curtain)', () => {
     // Must not be inside <nav>: its backdrop-filter would confine a fixed child to the 52px bar.
     expect(panel.closest('nav')).toBeNull();
     expect(panel.querySelectorAll('a')).toHaveLength(7);
+    expect(panel.querySelector('a[href="#main-content"]')).toHaveTextContent('Home');
   });
 
   it('freezes the page behind it while open and releases it on close', async () => {
@@ -64,7 +77,7 @@ describe('Navbar mobile menu (curtain)', () => {
     await waitFor(() => expect(menu()).toBeNull());
 
     fireEvent.click(menuButton());
-    fireEvent.click(screen.getAllByRole('link', { name: 'Work' }).at(-1)!);
+    fireEvent.click(screen.getAllByRole('link', { name: 'Projects' }).at(-1)!);
     await waitFor(() => expect(menu()).toBeNull());
     expect(menuButton()).toHaveAttribute('aria-expanded', 'false');
   });

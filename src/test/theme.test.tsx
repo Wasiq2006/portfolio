@@ -32,25 +32,51 @@ const mockViewTransitions = () => {
 };
 
 describe('ThemeProvider', () => {
+  const themeColorMeta = document.createElement('meta');
+
   beforeEach(() => {
     localStorage.clear();
     root.className = '';
+    themeColorMeta.name = 'theme-color';
+    themeColorMeta.setAttribute('content', '#f5f5f5');
+    document.head.appendChild(themeColorMeta);
   });
   afterEach(() => {
+    themeColorMeta.remove();
     delete (document as { startViewTransition?: unknown }).startViewTransition;
     delete (root as { animate?: unknown }).animate;
   });
 
-  it('switches instantly when View Transitions are unsupported', () => {
+  it('defaults to the dark theme when no preference is saved', () => {
     renderToggle();
-    fireEvent.click(screen.getByRole('button'));
 
     expect(screen.getByTestId('theme')).toHaveTextContent('midnight-indigo');
     expect(root).toHaveClass('midnight-indigo');
     expect(localStorage.getItem('theme')).toBe('midnight-indigo');
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#0B0B0B');
+  });
+
+  it('keeps a saved light preference', () => {
+    localStorage.setItem('theme', 'light');
+    renderToggle();
+
+    expect(screen.getByTestId('theme')).toHaveTextContent('light');
+    expect(root).not.toHaveClass('midnight-indigo');
+    expect(localStorage.getItem('theme')).toBe('light');
+    expect(document.querySelector('meta[name="theme-color"]')).toHaveAttribute('content', '#f5f5f5');
+  });
+
+  it('switches instantly to light when View Transitions are unsupported', () => {
+    renderToggle();
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(screen.getByTestId('theme')).toHaveTextContent('light');
+    expect(root).not.toHaveClass('midnight-indigo');
+    expect(localStorage.getItem('theme')).toBe('light');
   });
 
   it('reveals the new theme in a circle growing from the toggle button', async () => {
+    localStorage.setItem('theme', 'light');
     const vt = mockViewTransitions();
     renderToggle();
     vi.spyOn(screen.getByRole('button'), 'getBoundingClientRect').mockReturnValue({

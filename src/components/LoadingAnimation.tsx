@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import OmegaMark from './OmegaMark';
 import { omegaDotSize } from './omegaSize';
 
@@ -8,7 +7,11 @@ interface LoadingAnimationProps {
 }
 
 /** Never hold the page longer than this waiting for fonts/images (ms). */
-const MAX_WAIT_MS = 3000;
+const MAX_WAIT_MS = 1000;
+/** Total intro beat before the curtain wipes up. */
+const INTRO_MS = 420;
+/** Duration of the wipe-up exit. */
+const EXIT_MS = 380;
 
 /** Resolves when web fonts and the window `load` event are done (capped). */
 const pageReady = (): Promise<void> => {
@@ -23,7 +26,7 @@ const pageReady = (): Promise<void> => {
 
 /**
  * Loading screen: a dot-matrix ω (omega) lights up on a faint LED grid, pulses
- * once, then the screen wipes up as soon as the page is ready (~1.5-2 s total).
+ * once, then the screen wipes up as soon as the page is ready (~1 s total).
  * Any click, key, scroll or touch skips straight to the exit.
  */
 export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
@@ -46,6 +49,11 @@ export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
     if (!container) return;
 
     let finished = false;
+    let cancelled = false;
+    let exiting = false;
+    let introTimer: number | undefined;
+    const animations: Animation[] = [];
+
     const finish = () => {
       if (finished) return;
       finished = true;
@@ -53,45 +61,119 @@ export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
       onComplete?.();
     };
 
+    const cancelAnims = () => {
+      animations.forEach((a) => {
+        try {
+          a.cancel();
+        } catch {
+          // Animation already finished or was detached.
+        }
+      });
+      animations.length = 0;
+    };
+
     const ready = pageReady();
-    const lit = container.querySelectorAll('.omega-dot--lit');
-    const unlit = container.querySelectorAll('.omega-dot--unlit');
-    const mark = container.querySelector('.omega-mark');
+    const lit = [...container.querySelectorAll<HTMLElement>('.omega-dot--lit')];
+    const unlit = [...container.querySelectorAll<HTMLElement>('.omega-dot--unlit')];
+    const mark = container.querySelector<HTMLElement>('.omega-mark');
+    const canAnimate = typeof container.animate === 'function';
+
+    const exit = () => {
+      if (exiting || cancelled) return;
+      exiting = true;
+      cancelAnims();
+
+      // Ensure the full ω is visible as the curtain wipes up.
+      lit.forEach((el) => {
+        el.style.opacity = '1';
+        el.style.transform = 'scale(1)';
+      });
+
+      if (!canAnimate) {
+        finish();
+        return;
+      }
+      const wipe = container.animate(
+        [{ transform: 'translateY(0)' }, { transform: 'translateY(-100%)' }],
+        { duration: EXIT_MS, easing: 'cubic-bezier(0.76, 0, 0.24, 1)', fill: 'forwards' }
+      );
+      animations.push(wipe);
+      wipe.onfinish = finish;
+    };
 
     // Reduced motion: show the ω still, then fade out (no wipe, no light-up).
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      let cancelled = false;
       ready.then(() => {
-        if (!cancelled) gsap.to(container, { opacity: 0, duration: 0.25, onComplete: finish });
+        if (cancelled) return;
+        if (!canAnimate) {
+          finish();
+          return;
+        }
+        const fade = container.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: 200,
+          fill: 'forwards',
+        });
+        animations.push(fade);
+        fade.onfinish = finish;
       });
       return () => {
         cancelled = true;
-        gsap.killTweensOf(container);
+        cancelAnims();
       };
     }
 
-    let exiting = false;
-    const exit = () => {
-      if (exiting) return;
-      exiting = true;
-      intro.kill();
-      gsap.set(lit, { opacity: 1, scale: 1 });
-      gsap.to(container, {
-        yPercent: -100,
-        duration: 0.7,
-        ease: 'power4.inOut',
-        onComplete: finish,
-      });
-    };
-
     // Intro: grid fades in, ω dots light up in random order, then one pulse.
-    gsap.set(unlit, { opacity: 0 });
-    gsap.set(lit, { opacity: 0, scale: 0.4 });
-    const intro = gsap
-      .timeline({ onComplete: () => void ready.then(exit) })
-      .to(unlit, { opacity: 0.12, duration: 0.3, ease: 'power1.out' })
-      .to(lit, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)', stagger: { amount: 0.55, from: 'random' } }, '-=0.15')
-      .to(mark, { scale: 1.06, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 1 }, '+=0.05');
+    if (canAnimate) {
+      unlit.forEach((el) => {
+        animations.push(
+          el.animate([{ opacity: 0 }, { opacity: 0.12 }], {
+            duration: 120,
+            easing: 'ease-out',
+            fill: 'both',
+          })
+        );
+      });
+      lit.forEach((el) => {
+        animations.push(
+          el.animate(
+            [
+              { opacity: 0, transform: 'scale(0.4)' },
+              { opacity: 1, transform: 'scale(1)' },
+            ],
+            {
+              duration: 180,
+              delay: Math.random() * 200,
+              easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+              fill: 'both',
+            }
+          )
+        );
+      });
+      if (mark) {
+        animations.push(
+          mark.animate(
+            [
+              { transform: 'scale(1)' },
+              { transform: 'scale(1.03)' },
+              { transform: 'scale(1)' },
+            ],
+            {
+              duration: 180,
+              delay: 260,
+              easing: 'ease-in-out',
+              fill: 'both',
+            }
+          )
+        );
+      }
+    }
+
+    const introDone = new Promise<void>((resolve) => {
+      introTimer = window.setTimeout(resolve, canAnimate ? INTRO_MS : 0);
+    });
+    Promise.all([introDone, ready]).then(() => {
+      if (!cancelled) exit();
+    });
 
     // Let impatient visitors skip.
     const skip = () => exit();
@@ -99,8 +181,9 @@ export const LoadingAnimation = ({ onComplete }: LoadingAnimationProps) => {
     events.forEach((e) => window.addEventListener(e, skip, { passive: true, once: true }));
 
     return () => {
-      intro.kill();
-      gsap.killTweensOf(container);
+      cancelled = true;
+      if (introTimer !== undefined) window.clearTimeout(introTimer);
+      cancelAnims();
       events.forEach((e) => window.removeEventListener(e, skip));
     };
   }, [onComplete]);

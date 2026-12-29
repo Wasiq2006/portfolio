@@ -4,14 +4,14 @@ import { playClick, playHover } from '@/hooks/useSoundEffects';
 import SoundToggle from './SoundToggle';
 import ThemeToggle from './ThemeToggle';
 import MenuButton from './MenuButton';
+import NavMark from './NavMark';
 
 const links = [
   { label: 'About', href: '#about' },
-  { label: 'Education', href: '#education' },
+  { label: 'Projects', href: '#projects' },
   { label: 'Experience', href: '#experience' },
-  { label: 'Work', href: '#projects' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Blog', href: '#blog' },
+  { label: 'Education', href: '#education' },
+  { label: 'Writing', href: '#blog' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -50,36 +50,44 @@ const Navbar = () => {
 
   return (
     <>
-      <nav className="fixed top-0 left-0 right-0 z-[60] py-1 lg:py-3 bg-background/80 backdrop-blur-sm">
-        <div className="max-w-6xl mx-auto px-6 flex flex-col lg:flex-row items-center justify-between lg:justify-center relative">
-          {/* Desktop Navbar (Hidden on Mobile) */}
-          <div className="hidden lg:flex items-center justify-center gap-0">
-            {links.map((link, i) => (
-              <span key={link.href} className="flex items-center">
-                <a
-                  href={link.href}
-                  className="nav-link px-4 py-1 active:opacity-50 transition-opacity"
-                  onClick={playClick}
-                  onMouseEnter={playHover}
-                >
-                  {link.label}
-                </a>
-                {i < links.length - 1 && <span className="text-foreground/20 text-xs">|</span>}
-              </span>
+      <nav className="fixed top-0 left-0 right-0 z-[60] bg-background/80 backdrop-blur-sm border-b border-foreground/10">
+        <div className="max-w-6xl mx-auto px-6 h-14 lg:h-16 flex items-center justify-between">
+          {/* Dot-matrix wordmark */}
+          <a
+            href="#about"
+            onClick={playClick}
+            onMouseEnter={playHover}
+            className="nav-logo hidden lg:inline-flex items-center text-foreground transition-opacity duration-200 hover:opacity-80"
+            aria-label="Wasiq Mansoor — back to top"
+          >
+            <NavMark />
+          </a>
+
+          {/* Desktop Navbar */}
+          <div className="hidden lg:flex items-center gap-7 xl:gap-9">
+            {links.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="nav-link py-1 active:opacity-50 transition-opacity"
+                onClick={playClick}
+                onMouseEnter={playHover}
+              >
+                {link.label}
+              </a>
             ))}
           </div>
 
-          {/* Desktop Toggles (Absolute Right) */}
-          <div className="hidden lg:flex items-center gap-4 absolute right-6">
+          {/* Desktop Toggles */}
+          <div className="hidden lg:flex items-center gap-3">
             <ThemeToggle />
-            <span className="text-foreground/20 text-xs">|</span>
             <SoundToggle />
           </div>
 
           {/* Mobile Header (ω menu button left, toggles right) */}
           <div className="lg:hidden flex justify-between w-full items-center">
             <MenuButton open={open} onToggle={() => setOpen(!open)} controls="mobile-nav-menu" />
-            <div className="flex gap-2 scale-75 origin-right">
+            <div className="flex items-center gap-2 pr-14 [&>button]:min-h-11 [&>button]:min-w-11">
               <ThemeToggle />
               <SoundToggle />
             </div>
@@ -98,17 +106,18 @@ const Navbar = () => {
             id="mobile-nav-menu"
             role="navigation"
             aria-label="Site sections"
-            className="lg:hidden fixed inset-0 z-[55] bg-background flex flex-col items-center justify-center gap-7 overflow-hidden"
+            className="lg:hidden fixed inset-0 z-[55] bg-background flex flex-col items-center justify-start pt-20 pb-8 gap-4 overflow-y-auto sm:gap-6"
             initial={{ y: '-100%' }}
             animate={{ y: 0 }}
             exit={{ y: '-100%' }}
             transition={curtain}
           >
+            <a className="nav-link py-3" href="#main-content" onClick={() => setOpen(false)}>Home</a>
             {links.map((link, i) => (
               <motion.a
                 key={link.href}
                 href={link.href}
-                className="nav-link text-base tracking-[0.3em] active:scale-95 transition-transform"
+                className="nav-link py-2.5 text-base tracking-[0.3em] active:scale-95 transition-transform"
                 onClick={() => {
                   playClick();
                   setOpen(false);

@@ -1,160 +1,153 @@
+import { type ComponentType } from 'react';
 import {
-  Code2,
-  Server,
-  Cpu,
-  Wrench,
-  Brain,
-  Layers,
-  Box,
-} from 'lucide-react';
+  SiPython,
+  SiCplusplus,
+  SiGnubash,
+  SiPytorch,
+  SiTensorflow,
+  SiOpencv,
+  SiUltralytics,
+  SiHuggingface,
+  SiLangchain,
+  SiOllama,
+  SiJupyter,
+  SiGooglecolab,
+  SiReact,
+  SiHtml5,
+  SiCss,
+  SiFastapi,
+  SiNodedotjs,
+  SiKalilinux,
+  SiWireshark,
+  SiBurpsuite,
+  SiMetasploit,
+  SiOwasp,
+  SiLinux,
+  SiGit,
+  SiGithub,
+  SiPostman,
+  SiAndroid,
+  SiJellyfin,
+} from 'react-icons/si';
+import { TbAssembly, TbBrandPowershell } from 'react-icons/tb';
 import SectionBlock from './SectionBlock';
-import GithubGraph from './GithubGraph';
 
-const skillCategories = [
+interface StackItem {
+  name: string;
+  icon: ComponentType<{ className?: string }>;
+}
+
+const IdaProIcon = ({ className }: { className?: string }) => (
+  <span
+    aria-hidden="true"
+    className={`${className ?? ''} flex items-center justify-center font-mono text-[9px] sm:text-[10px] font-bold leading-none tracking-tight`}
+  >
+    IDA
+  </span>
+);
+
+interface StackCategory {
+  label: string;
+  items: StackItem[];
+}
+
+const stack: StackCategory[] = [
   {
-    title: 'Cybersecurity Fundamentals',
-    icon: <Server className="w-5 h-5" />,
-    color: 'bg-red-50',
-    skills: [
-      'Network Security',
-      'Cryptography',
-      'OSI Model',
-      'Penetration Testing',
-      'Threat Analysis',
-      'Vulnerability Assessment',
-      'Security Protocols',
+    label: 'Languages',
+    items: [
+      { name: 'Python', icon: SiPython },
+      { name: 'C++', icon: SiCplusplus },
+      { name: 'Assembly', icon: TbAssembly },
+      { name: 'Bash', icon: SiGnubash },
+      { name: 'PowerShell', icon: TbBrandPowershell },
     ],
   },
   {
-    title: 'Artificial Intelligence',
-    icon: <Brain className="w-5 h-5" />,
-    color: 'bg-orange-50',
-    skills: [
-      'Computer Vision',
-      'YOLOv8',
-      'Object Detection',
-      'Model Inference',
-      'Severity Scoring',
-      'FastAPI',
+    label: 'AI & Data',
+    items: [
+      { name: 'PyTorch', icon: SiPytorch },
+      { name: 'YOLOv8', icon: SiUltralytics },
+      { name: 'TensorFlow', icon: SiTensorflow },
+      { name: 'OpenCV', icon: SiOpencv },
+      { name: 'Hugging Face', icon: SiHuggingface },
+      { name: 'LangChain', icon: SiLangchain },
+      { name: 'Ollama', icon: SiOllama },
+      { name: 'Jupyter', icon: SiJupyter },
+      { name: 'Google Colab', icon: SiGooglecolab },
     ],
   },
   {
-    title: 'Linux & System Administration',
-    icon: <Code2 className="w-5 h-5" />,
-    color: 'bg-green-50',
-    skills: [
-      'Linux Kernel',
-      'Shell Scripting',
-      'System Configuration',
-      'User Management',
-      'Process Management',
-      'File Systems',
-      'Network Configuration',
+    label: 'Web & Backend',
+    items: [
+      { name: 'React', icon: SiReact },
+      { name: 'HTML5', icon: SiHtml5 },
+      { name: 'CSS3', icon: SiCss },
+      { name: 'FastAPI', icon: SiFastapi },
+      { name: 'Node.js', icon: SiNodedotjs },
     ],
   },
   {
-    title: 'Security Tools & Techniques',
-    icon: <Wrench className="w-5 h-5" />,
-    color: 'bg-purple-50',
-    skills: [
-      'Wireshark',
-      'Metasploit',
-      'Burp Suite',
-      'Nmap',
-      'OWASP',
-      'IDS/IPS',
-      'Firewall Configuration',
+    label: 'Security',
+    items: [
+      { name: 'Kali Linux', icon: SiKalilinux },
+      { name: 'Wireshark', icon: SiWireshark },
+      { name: 'Burp Suite', icon: SiBurpsuite },
+      { name: 'Metasploit', icon: SiMetasploit },
+      { name: 'OWASP', icon: SiOwasp },
+      { name: 'IDA Pro', icon: IdaProIcon },
     ],
   },
   {
-    title: 'Programming Languages',
-    icon: <Cpu className="w-5 h-5" />,
-    color: 'bg-blue-50',
-    skills: [
-      'Python',
-      'Powershell',
-      'C++',
-      'Bash/Shell',
-      'SQL',
-    ],
-  },
-  {
-    title: 'Tools & Technologies',
-    icon: <Layers className="w-5 h-5" />,
-    color: 'bg-gray-50',
-    skills: [
-      'Git',
-      'Docker',
-      'Kubernetes',
-      'CI/CD Pipelines',
-      'AWS',
-      'Kali Linux',
-      'GitHub',
-      'Jenkins',
-      'Terraform',
-      'Monitoring Tools',
+    label: 'Systems & Tools',
+    items: [
+      { name: 'Linux', icon: SiLinux },
+      { name: 'Git', icon: SiGit },
+      { name: 'GitHub', icon: SiGithub },
+      { name: 'Postman', icon: SiPostman },
+      { name: 'Android', icon: SiAndroid },
+      { name: 'Jellyfin', icon: SiJellyfin },
     ],
   },
 ];
 
 const SkillsSection = () => {
   return (
-    <SectionBlock id="skills" title="Technical Arsenal">
-      <div className="flex flex-col gap-16">
-        {/* Skill Modules */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {skillCategories.map((category, idx) => (
+    <SectionBlock id="skills" title="Tech Stack">
+      <div className="flex flex-col gap-10">
+        <div>
+          {stack.map((category) => (
             <div
-              key={category.title}
-              className="group border-2 border-foreground p-6 bg-card hover:-translate-y-1 transition-all duration-300 relative rounded-none"
-              style={{
-                animationDelay: `${idx * 100}ms`,
-              }}
+              key={category.label}
+              className="grid grid-cols-1 sm:grid-cols-[11rem_minmax(0,1fr)] gap-2.5 sm:gap-8 py-4 sm:py-5"
             >
-              <div className="flex items-center gap-3 mb-6">
-                <div className="p-2 border-2 border-foreground bg-foreground text-background group-hover:bg-card group-hover:text-foreground transition-colors rounded-none">
-                  {category.icon}
-                </div>
-                <h3 className="font-mono text-sm font-bold uppercase tracking-wide">
-                  {category.title}
-                </h3>
-              </div>
+              <h3 className="font-sans text-sm font-medium normal-case tracking-normal text-foreground/80 sm:font-mono sm:text-xs sm:font-bold sm:uppercase sm:tracking-[0.2em] sm:pt-3.5">
+                {category.label}
+              </h3>
 
-              <div className="flex flex-wrap gap-2">
-                {category.skills.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-2 py-1 border border-foreground/10 text-[11px] font-mono hover:border-foreground hover:bg-foreground/5 transition-all cursor-default rounded-none"
-                  >
-                    {skill}
-                  </span>
+              <ul className="flex flex-wrap items-center gap-x-0 gap-y-4 sm:gap-3">
+                {category.items.map(({ name, icon: Icon }) => (
+                  <li key={name} className="group relative flex flex-col items-center">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 sm:h-12 sm:w-12 items-center justify-center rounded-none border-0 bg-transparent text-foreground/70 transition-all duration-200 group-hover:-translate-y-0.5 sm:border-2 sm:border-foreground/25 sm:bg-card sm:text-foreground/60 sm:group-hover:border-foreground sm:group-hover:bg-foreground sm:group-hover:text-background"
+                    >
+                      <Icon className="h-6 w-6 sm:h-5 sm:w-5" />
+                    </span>
+                    <span className="sr-only">{name}</span>
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute bottom-full left-1/2 z-20 mb-2 hidden -translate-x-1/2 whitespace-nowrap border-2 border-foreground bg-background px-2 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-foreground opacity-0 transition-opacity duration-150 group-hover:opacity-100 sm:block rounded-none"
+                      style={{ boxShadow: '2px 2px 0px 0px currentColor' }}
+                    >
+                      {name}
+                    </span>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
-
-          {/* Final "Load" Card */}
-          <div className="border-2 border-foreground p-6 bg-foreground/5 flex flex-col items-center justify-center text-center opacity-60 hover:opacity-100 transition-opacity rounded-none">
-            <Box className="w-8 h-8 mb-4 opacity-20" />
-            <p className="font-mono text-[10px] uppercase tracking-[0.2em] font-medium">
-              // Always Learning...
-            </p>
-          </div>
         </div>
 
-        {/* Activity Section */}
-        <div className="w-full pt-12 border-t-4 border-foreground border-dashed">
-          <div className="flex flex-col gap-8">
-            <div className="flex items-center gap-4">
-              <h3 className="text-sm font-mono font-bold uppercase tracking-[0.2em] flex items-center gap-2">
-                <span className="w-2 h-2 bg-green-500 rounded-none animate-pulse" />
-                Live Pulse
-              </h3>
-              <div className="h-[2px] flex-1 bg-foreground/10"></div>
-            </div>
-            <GithubGraph />
-          </div>
-        </div>
       </div>
     </SectionBlock>
   );

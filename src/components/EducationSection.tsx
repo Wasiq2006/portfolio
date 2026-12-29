@@ -26,7 +26,7 @@ const EducationSection = () => (
               {item.school}
             </span>
             <span className="hidden md:inline text-foreground/20">•</span>
-            <span className="font-mono text-xs text-foreground/60">
+            <span className="font-mono text-xs text-foreground/75">
               {item.year}
             </span>
           </div>
